@@ -120,9 +120,10 @@
       <div class="bg-inter-card border border-blue-900/50 rounded-2xl p-6 md:p-10 shadow-xl relative overflow-hidden">
         <div class="absolute top-0 right-0 w-64 h-64 bg-blue-600/10 rounded-full blur-3xl pointer-events-none"></div>
         
-        <div class="flex items-center gap-3 text-xs font-semibold text-yellow-500 uppercase tracking-widest mb-3">
+        <div class="flex flex-wrap items-center gap-3 text-xs font-semibold text-yellow-500 uppercase tracking-widest mb-3">
           <span class="bg-yellow-500/10 border border-yellow-500/30 px-2.5 py-1 rounded" id="etichetta-editoriale">Il Punto Quotidiano</span>
           <span id="data-editoriale-attivo"></span>
+          <span id="stato-traduzione-ed" class="hidden text-[11px] font-medium normal-case tracking-normal text-blue-300"></span>
         </div>
         
         <div id="loader-editoriale" class="space-y-4 py-2 animate-pulse">
@@ -352,6 +353,7 @@
     let notizieSalvate = [];
     let ultimaClassifica = [];
     let risultatiStagionali = [];
+    const traduzioniCache = {};
 
     let prossimePartite = [
       { competizione: "Champions League", avversario: "Stoccarda", luogo: "San Siro", data: "25/11/2026", orario: "21:00" },
@@ -373,6 +375,8 @@
         avvisoTorna: "Torna all'ultimo editoriale di oggi →",
         etichettaOggi: "Il Punto Quotidiano",
         etichettaArchivio: "Dall'Archivio",
+        translatingEd: "",
+        translatedAutoEd: "",
         shareLabel: "Condividi editoriale:",
         copyLink: "Copia link",
         copied: "Copiato!",
@@ -432,6 +436,8 @@
         avvisoTorna: "Back to today's latest editorial →",
         etichettaOggi: "Daily Take",
         etichettaArchivio: "From the Archive",
+        translatingEd: "Translating editorial...",
+        translatedAutoEd: "Auto-translated (EN)",
         shareLabel: "Share editorial:",
         copyLink: "Copy link",
         copied: "Copied!",
@@ -494,6 +500,80 @@
         .replace('2a Stella', '2nd Star')
         .replace('Triplete', 'Treble')
         .replace('Leggenda', 'Legend');
+    }
+
+    function hashTesto(str) {
+      let h = 2166136261;
+      for (let i = 0; i < str.length; i++) {
+        h ^= str.charCodeAt(i);
+        h = Math.imul(h, 16777619);
+      }
+      return (h >>> 0).toString(36);
+    }
+
+    async function traduciTestoInInglese(testo) {
+      const pulito = String(testo || '').trim();
+      if (!pulito) return '';
+
+      const key = hashTesto(pulito);
+      if (traduzioniCache[key]) return traduzioniCache[key];
+
+      try {
+        const cached = localStorage.getItem('sn_tr_en_' + key);
+        if (cached) {
+          traduzioniCache[key] = cached;
+          return cached;
+        }
+      } catch (e) {}
+
+      // MyMemory accetta porzioni fino a ~500 caratteri per richiesta
+      const maxLen = 450;
+      const pezzi = [];
+      let resto = pulito;
+      while (resto.length > 0) {
+        if (resto.length <= maxLen) {
+          pezzi.push(resto);
+          break;
+        }
+        let taglio = resto.lastIndexOf('. ', maxLen);
+        if (taglio < 80) taglio = resto.lastIndexOf(' ', maxLen);
+        if (taglio <= 0) taglio = maxLen;
+        pezzi.push(resto.slice(0, taglio + 1).trim());
+        resto = resto.slice(taglio + 1).trim();
+      }
+
+      const tradotti = [];
+      for (const pezzo of pezzi) {
+        if (!pezzo) continue;
+        const url = `https://api.mymemory.translated.net/get?q=${encodeURIComponent(pezzo)}&langpair=it|en`;
+        const resp = await fetch(url);
+        if (!resp.ok) throw new Error('HTTP ' + resp.status);
+        const data = await resp.json();
+        const out = data && data.responseData && data.responseData.translatedText
+          ? String(data.responseData.translatedText).trim()
+          : pezzo;
+        tradotti.push(out);
+      }
+
+      const risultato = tradotti.join(' ').trim() || pulito;
+      traduzioniCache[key] = risultato;
+      try { localStorage.setItem('sn_tr_en_' + key, risultato); } catch (e) {}
+      return risultato;
+    }
+
+    async function traduciEditorialeOggetto(ed) {
+      if (!ed) return { titolo: '', p1: '', p2: '' };
+      const [titolo, p1, p2] = await Promise.all([
+        traduciTestoInInglese(ed.titolo || ''),
+        traduciTestoInInglese(ed.p1 || ''),
+        traduciTestoInInglese(ed.p2 || '')
+      ]);
+      return {
+        data: ed.data || '',
+        titolo: titolo || ed.titolo || '',
+        p1: p1 || ed.p1 || '',
+        p2: p2 || ed.p2 || ''
+      };
     }
 
     function applyLanguageUI() {
@@ -686,19 +766,23 @@
       }
     }
 
-    function mostraEditoriale(indice) {
+    async function mostraEditoriale(indice) {
       if (!listaEditoriali || !listaEditoriali[indice]) return;
       currentEditorialeIndex = indice;
       const t = i18n[currentLang] || i18n.it;
       const ed = listaEditoriali[indice];
+
       const titoloEl = document.getElementById('editoriale-titolo');
       const p1El = document.getElementById('editoriale-p1');
       const p2El = document.getElementById('editoriale-p2');
       const dataEl = document.getElementById('data-editoriale-attivo');
+      const statoEl = document.getElementById('stato-traduzione-ed');
+
       if (titoloEl) titoloEl.textContent = ed.titolo || '';
       if (p1El) p1El.textContent = ed.p1 || '';
       if (p2El) p2El.textContent = ed.p2 || '';
       if (dataEl) dataEl.textContent = ed.data || '';
+
       const avviso = document.getElementById('avviso-archivio');
       const etichetta = document.getElementById('etichetta-editoriale');
       if (indice === 0) {
@@ -711,9 +795,28 @@
         if (etichetta) etichetta.textContent = t.etichettaArchivio;
         window.scrollTo({ top: 0, behavior: 'smooth' });
       }
+
+      if (currentLang === 'en') {
+        if (statoEl) {
+          statoEl.textContent = t.translatingEd;
+          statoEl.classList.remove('hidden');
+        }
+        const trad = await traduciEditorialeOggetto(ed);
+        if (currentLang === 'en' && currentEditorialeIndex === indice) {
+          if (titoloEl) titoloEl.textContent = trad.titolo;
+          if (p1El) p1El.textContent = trad.p1;
+          if (p2El) p2El.textContent = trad.p2;
+          if (statoEl) statoEl.textContent = t.translatedAutoEd;
+        }
+      } else {
+        if (statoEl) {
+          statoEl.textContent = '';
+          statoEl.classList.add('hidden');
+        }
+      }
     }
 
-    function renderArchivioEditoriali() {
+    async function renderArchivioEditoriali() {
       const grid = document.getElementById('archivio-editoriali-grid');
       const container = document.getElementById('sezione-archivio-editoriali');
       if (!grid || !container) return;
@@ -724,11 +827,23 @@
         return;
       }
       container.classList.remove('hidden');
+
+      const items = [];
       for (let i = 1; i < listaEditoriali.length; i++) {
-        const ed = listaEditoriali[i];
+        const base = listaEditoriali[i];
+        if (currentLang === 'en') {
+          const titoloEn = await traduciTestoInInglese(base.titolo || '');
+          const p1En = await traduciTestoInInglese(base.p1 || '');
+          items.push({ index: i, data: base.data, titolo: titoloEn || base.titolo, p1: p1En || base.p1 });
+        } else {
+          items.push({ index: i, data: base.data, titolo: base.titolo, p1: base.p1 });
+        }
+      }
+
+      items.forEach(ed => {
         const card = document.createElement('div');
         card.className = "bg-inter-card border border-blue-900/40 rounded-xl p-5 flex flex-col justify-between hover:border-yellow-500/50 transition cursor-pointer group";
-        card.onclick = () => mostraEditoriale(i);
+        card.onclick = () => mostraEditoriale(ed.index);
         
         card.innerHTML = `
           <div>
@@ -746,7 +861,7 @@
           </div>
         `;
         grid.appendChild(card);
-      }
+      });
     }
 
     function renderNotizie(notizie) {
