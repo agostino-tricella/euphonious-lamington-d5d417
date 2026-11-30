@@ -295,9 +295,38 @@
   </main>
 
   <!-- Footer -->
-  <footer class="bg-slate-950 border-t border-slate-900 py-6 text-center text-xs text-slate-500">
-    <p>VoceInterista — Spazio libero dedicato all'Inter. Nessun cookie di tracciamento o banner pubblicitario.</p>
+  <footer class="bg-slate-950 border-t border-slate-900 py-6 text-center text-xs text-slate-500 space-y-2">
+    <p>VoceInterista — Spazio libero dedicato all'Inter. Nessun cookie di profilazione o banner pubblicitario.</p>
+    <p>
+      <button onclick="apriPrivacyModal()" class="underline hover:text-slate-300 transition">
+        Privacy &amp; Cookie Info
+      </button>
+      <span class="mx-2">&middot;</span>
+      <span>Statistiche aggregate senza cookie (GoatCounter)</span>
+    </p>
   </footer>
+
+  <!-- Modale Informativa Breve -->
+  <div id="privacy-modal" class="fixed inset-0 bg-black/75 hidden items-center justify-center p-4 z-50">
+    <div class="bg-inter-card border border-blue-900/60 rounded-2xl max-w-lg w-full p-6 text-left shadow-2xl space-y-4">
+      <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+        <h3 class="text-base font-bold text-white">Privacy &amp; Cookie — VoceInterista</h3>
+        <button onclick="chiudiPrivacyModal()" class="text-slate-400 hover:text-white text-sm" aria-label="Chiudi">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+      <div class="text-xs text-slate-300 space-y-2.5 leading-relaxed">
+        <p><strong class="text-white">Titolare e contatti:</strong> VoceInterista è un progetto editoriale indipendente gestito da Agostino Tricella (contatto: <span class="text-yellow-400">atricella68@gmail.com</span>).</p>
+        <p><strong class="text-white">Cookie e tracciamento:</strong> il sito non utilizza cookie di profilazione né banner pubblicitari. Le visite vengono rilevate in forma aggregata e privacy-friendly tramite GoatCounter, senza cookie di tracciamento invasivi.</p>
+        <p><strong class="text-white">Dati tecnici e link esterni:</strong> l'erogazione tramite GitHub Pages comporta i normali log tecnici di connessione. Cliccando sui link a fonti esterne, social o fogli dati si esce dal sito e si applicano le relative informative di terze parti.</p>
+      </div>
+      <div class="pt-2 flex justify-end">
+        <button onclick="chiudiPrivacyModal()" class="bg-blue-700 hover:bg-blue-600 text-white text-xs font-semibold px-4 py-2 rounded-lg transition">
+          Chiudi
+        </button>
+      </div>
+    </div>
+  </div>
 
   <script>
     // =========================================================================
@@ -318,6 +347,16 @@
       { competizione: "Campionato", avversario: "Genoa", luogo: "San Siro", data: "28/11/2026", orario: "20:45" },
       { competizione: "Coppa Italia", avversario: "Genoa", luogo: "San Siro", data: "01/12/2026", orario: "21:00" }
     ];
+
+    function apriPrivacyModal() {
+      const m = document.getElementById('privacy-modal');
+      if (m) { m.classList.remove('hidden'); m.classList.add('flex'); }
+    }
+
+    function chiudiPrivacyModal() {
+      const m = document.getElementById('privacy-modal');
+      if (m) { m.classList.add('hidden'); m.classList.remove('flex'); }
+    }
 
     function switchTab(tabId) {
       document.querySelectorAll('.tab-content').forEach(el => el.classList.add('hidden'));
