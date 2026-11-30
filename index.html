@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  
+
   <title>VoceInterista | Ultime Notizie, Editoriale Quotidiano e Storia dell'Inter</title>
 
   <!-- Monitoraggio Visite Privacy-Friendly (GoatCounter) -->
@@ -14,7 +14,6 @@
 
   <!-- Meta Tag SEO Principali -->
   <meta name="description" content="Spazio indipendente e 100% privo di pubblicità invasiva dedicato all'Inter. Editoriale quotidiano del tifoso, ultime notizie in tempo reale, calendario partite, classifica Serie A e risultati stagionali.">
-  <meta name="keywords" content="VoceInterista, Inter, FC Internazionale, notizie Inter, ultime notizie Inter, editoriale Inter, classifica Serie A, partite Inter, calendario Inter, storia Inter, risultati Inter">
   <meta name="author" content="Redazione VoceInterista">
   <meta name="robots" content="index, follow, max-image-preview:large">
   <meta name="theme-color" content="#00133e">
@@ -22,8 +21,11 @@
   <!-- Verifica Google Search Console -->
   <meta name="google-site-verification" content="Y_NGmcsTcRh2D-xqp5l-CftXyXIFZ3q8kS03vEKQWSk" />
 
-  <!-- URL Canonico -->
+  <!-- URL Canonico e Hreflang -->
   <link rel="canonical" href="https://voceinterista.it/" />
+  <link rel="alternate" hreflang="it" href="https://voceinterista.it/" />
+  <link rel="alternate" hreflang="en" href="https://voceinterista.it/" />
+  <link rel="alternate" hreflang="x-default" href="https://voceinterista.it/" />
 
   <!-- Open Graph / Facebook / WhatsApp / Telegram -->
   <meta property="og:type" content="website">
@@ -39,6 +41,45 @@
   <meta property="twitter:description" content="Editoriale quotidiano del tifoso, ultime notizie in tempo reale e l'albo d'oro dei 21 scudetti.">
   <meta property="twitter:image" content="https://voceinterista.it/assets/og-image.jpg">
 
+  <!-- Dati Strutturati JSON-LD -->
+  <script type="application/ld+json" id="jsonld-site">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "WebSite",
+        "@id": "https://voceinterista.it/#website",
+        "url": "https://voceinterista.it/",
+        "name": "VoceInterista",
+        "description": "Spazio indipendente e libero da pubblicità dedicato all'Inter, con editoriale quotidiano, notizie, partite, classifica e archivio storico.",
+        "inLanguage": ["it", "en"]
+      },
+      {
+        "@type": "NewsArticle",
+        "@id": "https://voceinterista.it/#editoriale",
+        "mainEntityOfPage": {
+          "@type": "WebPage",
+          "@id": "https://voceinterista.it/"
+        },
+        "headline": "VoceInterista | Editoriale Quotidiano sull'Inter",
+        "author": {
+          "@type": "Person",
+          "name": "Agostino Tricella"
+        },
+        "publisher": {
+          "@type": "Organization",
+          "name": "VoceInterista",
+          "logo": {
+            "@type": "ImageObject",
+            "url": "https://voceinterista.it/assets/og-image.jpg"
+          }
+        },
+        "inLanguage": "it"
+      }
+    ]
+  }
+  </script>
+
   <!-- Librerie Esterne -->
   <script src="https://cdn.tailwindcss.com"></script>
   <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet" media="print" onload="this.media='all'">
@@ -47,7 +88,6 @@
   <style>
     .bg-inter-blue { background-color: #00133e; }
     .bg-inter-card { background-color: #0b1a30; }
-    /* Micro-Scudetto CSS */
     .scudetto-icon {
       display: flex;
       width: 14px;
@@ -74,8 +114,7 @@
       </div>
 
       <div class="flex items-center gap-2 w-full md:w-auto justify-between md:justify-end">
-        <!-- Navigazione Schede -->
-        <nav class="flex gap-2 bg-slate-900/60 p-1.5 rounded-xl border border-blue-900/40 text-sm overflow-x-auto">
+        <nav class="flex gap-2 bg-slate-900/60 p-1.5 rounded-xl border border-blue-900/40 text-sm overflow-x-auto" aria-label="Sezioni principali">
           <button onclick="switchTab('editoriale')" id="tab-editoriale" class="nav-btn px-3.5 py-2 rounded-lg font-medium transition bg-blue-700 text-white shadow whitespace-nowrap">
             <i class="fa-solid fa-pen-fancy mr-2"></i><span id="nav-txt-editoriale">Editoriale</span>
           </button>
@@ -93,7 +132,6 @@
           </button>
         </nav>
 
-        <!-- Selettore Lingua IT / EN -->
         <div class="flex items-center bg-slate-900/80 p-1 rounded-xl border border-blue-900/50 text-xs font-bold shrink-0">
           <button onclick="setLanguage('it')" id="lang-btn-it" class="px-2.5 py-1.5 rounded-lg transition bg-yellow-500 text-slate-950">IT</button>
           <button onclick="setLanguage('en')" id="lang-btn-en" class="px-2.5 py-1.5 rounded-lg transition text-slate-300 hover:text-white">EN</button>
@@ -103,7 +141,7 @@
   </header>
 
   <!-- Contenuto Principale -->
-  <main class="max-w-6xl mx-auto px-4 py-8 flex-1 w-full">
+  <main id="main-content" class="max-w-6xl mx-auto px-4 py-8 flex-1 w-full">
 
     <!-- SEZIONE 1: EDITORIALE & ARCHIVIO -->
     <section id="section-editoriale" class="tab-content">
@@ -117,15 +155,22 @@
         </button>
       </div>
 
+      <div id="stato-editoriale" class="hidden mb-4 p-3 bg-slate-900/90 border border-slate-700/80 rounded-xl flex flex-wrap items-center justify-between gap-2 text-xs text-slate-300">
+        <span id="stato-editoriale-testo"></span>
+        <button onclick="sincronizzaConGoogle()" class="text-yellow-400 hover:text-yellow-300 font-semibold underline">
+          <span id="retry-ed-btn">Riprova aggiornamento</span>
+        </button>
+      </div>
+
       <div class="bg-inter-card border border-blue-900/50 rounded-2xl p-6 md:p-10 shadow-xl relative overflow-hidden">
         <div class="absolute top-0 right-0 w-64 h-64 bg-blue-600/10 rounded-full blur-3xl pointer-events-none"></div>
-        
+
         <div class="flex flex-wrap items-center gap-3 text-xs font-semibold text-yellow-500 uppercase tracking-widest mb-3">
           <span class="bg-yellow-500/10 border border-yellow-500/30 px-2.5 py-1 rounded" id="etichetta-editoriale">Il Punto Quotidiano</span>
           <span id="data-editoriale-attivo"></span>
           <span id="stato-traduzione-ed" class="hidden text-[11px] font-medium normal-case tracking-normal text-blue-300"></span>
         </div>
-        
+
         <div id="loader-editoriale" class="space-y-4 py-2 animate-pulse">
           <div class="h-8 bg-slate-800/80 rounded-lg w-3/4"></div>
           <div class="space-y-2.5 pt-2">
@@ -164,8 +209,16 @@
           </div>
         </div>
 
-        <div class="mt-6 pt-5 border-t border-slate-800 flex items-center justify-between text-xs text-slate-400">
+        <div id="vuoto-editoriale" class="hidden py-6 text-center text-slate-400 text-sm space-y-2">
+          <p id="vuoto-ed-msg">Nessun editoriale disponibile al momento.</p>
+          <button onclick="sincronizzaConGoogle()" class="bg-blue-700 hover:bg-blue-600 text-white text-xs font-semibold px-4 py-2 rounded-lg transition">
+            <span id="retry-ed-empty-btn">Riprova a caricare</span>
+          </button>
+        </div>
+
+        <div class="mt-6 pt-5 border-t border-slate-800 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-400">
           <span id="editorial-author">A cura della Redazione VoceInterista</span>
+          <span id="meta-aggiornamento-ed"></span>
           <span id="editorial-adfree">Spazio libero da pubblicità</span>
         </div>
       </div>
@@ -181,13 +234,21 @@
 
     <!-- SEZIONE 2: ULTIME NOTIZIE -->
     <section id="section-news" class="tab-content hidden">
-      <div class="mb-6 flex justify-between items-center">
+      <div class="mb-6 flex flex-wrap justify-between items-end gap-2">
         <div>
           <h2 id="news-title" class="text-2xl font-bold">Ultime Notizie</h2>
           <p id="news-subtitle" class="text-sm text-slate-400">Gli articoli e le notizie più rilevanti selezionati dalla redazione con link originale.</p>
         </div>
+        <span id="meta-aggiornamento-news" class="text-xs text-slate-500"></span>
       </div>
-      
+
+      <div id="stato-news" class="hidden mb-4 p-3 bg-slate-900/90 border border-slate-700/80 rounded-xl flex items-center justify-between text-xs text-slate-300">
+        <span id="stato-news-testo"></span>
+        <button onclick="sincronizzaConGoogle()" class="text-yellow-400 hover:text-yellow-300 font-semibold underline">
+          <span id="retry-news-btn">Riprova</span>
+        </button>
+      </div>
+
       <div id="loader-news" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 animate-pulse">
         <div class="bg-inter-card border border-blue-900/30 rounded-xl p-5 space-y-3">
           <div class="flex justify-between"><div class="h-4 bg-slate-800 rounded w-16"></div><div class="h-4 bg-slate-800 rounded w-12"></div></div>
@@ -198,28 +259,51 @@
       </div>
 
       <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 hidden" id="news-grid"></div>
+      <div id="vuoto-news" class="hidden bg-inter-card border border-blue-900/40 rounded-xl p-8 text-center text-slate-400 text-sm">
+        <span id="vuoto-news-msg">Nessuna notizia disponibile al momento.</span>
+      </div>
     </section>
 
     <!-- SEZIONE 3: PARTITE & CLASSIFICA -->
     <section id="section-partite" class="tab-content hidden">
       <div class="mb-10">
-        <div class="mb-4">
-          <h2 id="fixtures-title" class="text-2xl font-bold text-white">Prossimi Impegni Nerazzurri</h2>
-          <p id="fixtures-subtitle" class="text-sm text-slate-400">Calendario gare, orari e competizioni in programma.</p>
+        <div class="mb-4 flex flex-wrap items-end justify-between gap-2">
+          <div>
+            <h2 id="fixtures-title" class="text-2xl font-bold text-white">Prossimi Impegni Nerazzurri</h2>
+            <p id="fixtures-subtitle" class="text-sm text-slate-400">Calendario gare, orari e competizioni in programma.</p>
+          </div>
+          <span id="meta-aggiornamento-partite" class="text-xs text-slate-500"></span>
         </div>
-        <div class="grid grid-cols-1 md:grid-cols-3 gap-4" id="partite-grid"></div>
+
+        <div id="stato-partite" class="hidden mb-4 p-3 bg-slate-900/90 border border-slate-700/80 rounded-xl flex items-center justify-between text-xs text-slate-300">
+          <span id="stato-partite-testo"></span>
+          <button onclick="sincronizzaConGoogle()" class="text-yellow-400 hover:text-yellow-300 font-semibold underline">
+            <span id="retry-partite-btn">Riprova</span>
+          </button>
+        </div>
+
+        <div id="loader-partite" class="grid grid-cols-1 md:grid-cols-3 gap-4 animate-pulse">
+          <div class="bg-inter-card border border-blue-900/30 rounded-xl p-5 h-32"></div>
+          <div class="bg-inter-card border border-blue-900/30 rounded-xl p-5 h-32"></div>
+          <div class="bg-inter-card border border-blue-900/30 rounded-xl p-5 h-32"></div>
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4 hidden" id="partite-grid"></div>
       </div>
 
       <div>
-        <div class="mb-4 flex items-center justify-between">
+        <div class="mb-4 flex flex-wrap items-center justify-between gap-2">
           <div>
             <h2 id="standings-title" class="text-2xl font-bold text-white">Classifica Serie A</h2>
-            <p id="standings-subtitle" class="text-sm text-slate-400">Aggiornata in tempo reale.</p>
+            <p id="standings-subtitle" class="text-sm text-slate-400">Aggiornata dal foglio Google.</p>
           </div>
-          <div class="flex items-center gap-3 text-xs text-slate-400">
-            <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-blue-500 inline-block"></span> Champions</span>
-            <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-amber-500 inline-block"></span> Europa League</span>
-          </div>
+          <span id="meta-aggiornamento-classifica" class="text-xs text-slate-500"></span>
+        </div>
+
+        <div id="stato-classifica" class="hidden mb-4 p-3 bg-slate-900/90 border border-slate-700/80 rounded-xl flex items-center justify-between text-xs text-slate-300">
+          <span id="stato-classifica-testo"></span>
+          <button onclick="sincronizzaConGoogle()" class="text-yellow-400 hover:text-yellow-300 font-semibold underline">
+            <span id="retry-classifica-btn">Riprova</span>
+          </button>
         </div>
 
         <div class="bg-inter-card border border-blue-900/40 rounded-xl overflow-hidden shadow">
@@ -247,17 +331,31 @@
               <tbody id="classifica-body" class="divide-y divide-slate-800/60 font-medium"></tbody>
             </table>
           </div>
+
+          <div id="vuoto-classifica" class="hidden p-8 text-center text-slate-400 text-sm">
+            <span id="vuoto-classifica-msg">Classifica non disponibile al momento.</span>
+          </div>
         </div>
       </div>
     </section>
 
     <!-- SEZIONE 4: RISULTATI STAGIONALI -->
     <section id="section-risultati" class="tab-content hidden">
-      <div class="mb-6">
-        <h2 id="results-title" class="text-2xl font-bold text-white">Risultati Stagionali</h2>
-        <p id="results-subtitle" class="text-sm text-slate-400">Punteggi, dettagli e marcatori delle partite dell'Inter aggiornati dal foglio Google.</p>
+      <div class="mb-6 flex flex-wrap justify-between items-end gap-2">
+        <div>
+          <h2 id="results-title" class="text-2xl font-bold text-white">Risultati Stagionali</h2>
+          <p id="results-subtitle" class="text-sm text-slate-400">Punteggi, dettagli e marcatori delle partite dell'Inter aggiornati dal foglio Google.</p>
+        </div>
+        <span id="meta-aggiornamento-risultati" class="text-xs text-slate-500"></span>
       </div>
-      
+
+      <div id="stato-risultati" class="hidden mb-4 p-3 bg-slate-900/90 border border-slate-700/80 rounded-xl flex items-center justify-between text-xs text-slate-300">
+        <span id="stato-risultati-testo"></span>
+        <button onclick="sincronizzaConGoogle()" class="text-yellow-400 hover:text-yellow-300 font-semibold underline">
+          <span id="retry-risultati-btn">Riprova</span>
+        </button>
+      </div>
+
       <div id="loader-risultati" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 animate-pulse">
         <div class="bg-inter-card border border-blue-900/30 rounded-xl p-5 space-y-3">
           <div class="h-4 bg-slate-800 rounded w-20"></div>
@@ -279,7 +377,7 @@
           </h2>
           <p id="scudetti-subtitle" class="text-sm text-slate-400 mt-2">La cavalcata tricolore dal 1910 alla gloria di oggi.</p>
         </div>
-        
+
         <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-7 gap-3" id="scudetti-grid"></div>
       </div>
 
@@ -292,7 +390,7 @@
         </div>
         <div class="relative w-full md:w-80">
           <i class="fa-solid fa-magnifying-glass absolute left-3 top-3.5 text-slate-400 text-sm"></i>
-          <input 
+          <input
             type="text" id="historySearch" placeholder="Cerca (es. 2010, Triplete)..." oninput="filtraStoria()"
             class="w-full bg-slate-900 border border-blue-900/60 rounded-xl pl-10 pr-4 py-2.5 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-yellow-500 transition"
           >
@@ -316,18 +414,18 @@
   </footer>
 
   <!-- Modale Informativa Breve -->
-  <div id="privacy-modal" class="fixed inset-0 bg-black/75 hidden items-center justify-center p-4 z-50">
+  <div id="privacy-modal" class="fixed inset-0 bg-black/75 hidden items-center justify-center p-4 z-50" role="dialog" aria-modal="true" aria-labelledby="modal-privacy-title">
     <div class="bg-inter-card border border-blue-900/60 rounded-2xl max-w-lg w-full p-6 text-left shadow-2xl space-y-4">
       <div class="flex items-center justify-between border-b border-slate-800 pb-3">
         <h3 id="modal-privacy-title" class="text-base font-bold text-white">Privacy &amp; Cookie — VoceInterista</h3>
-        <button onclick="chiudiPrivacyModal()" class="text-slate-400 hover:text-white text-sm" aria-label="Chiudi">
+        <button onclick="chiudiPrivacyModal()" id="modal-x-btn" class="text-slate-400 hover:text-white text-sm" aria-label="Chiudi">
           <i class="fa-solid fa-xmark"></i>
         </button>
       </div>
       <div class="text-xs text-slate-300 space-y-2.5 leading-relaxed">
-        <p id="modal-p1"><strong class="text-white">Titolare e contatti:</strong> VoceInterista è un progetto editoriale indipendente gestito da Agostino Tricella (contatto: <span class="text-yellow-400">atricella68@gmail.com</span>).</p>
-        <p id="modal-p2"><strong class="text-white">Cookie e tracciamento:</strong> il sito non utilizza cookie di profilazione né banner pubblicitari. Le visite vengono rilevate in forma aggregata e privacy-friendly tramite GoatCounter, senza cookie di tracciamento invasivi.</p>
-        <p id="modal-p3"><strong class="text-white">Dati tecnici e link esterni:</strong> l'erogazione tramite GitHub Pages comporta i normali log tecnici di connessione. Cliccando sui link a fonti esterne, social o fogli dati si esce dal sito e si applicano le relative informative di terze parti.</p>
+        <p id="modal-p1"></p>
+        <p id="modal-p2"></p>
+        <p id="modal-p3"></p>
       </div>
       <div class="pt-2 flex justify-end">
         <button onclick="chiudiPrivacyModal()" id="modal-close-btn" class="bg-blue-700 hover:bg-blue-600 text-white text-xs font-semibold px-4 py-2 rounded-lg transition">
@@ -347,19 +445,16 @@
     const urlPartite    = "https://docs.google.com/spreadsheets/d/e/2PACX-1vSn62RF4Iy-127UzyzGKApuvB8EjgE2O7k8zvv52EqHNfE-ph7FwbPb1xTQOBJEw_4bWo1zbOi0iDyx/pub?gid=1758756015&single=true&output=csv";
     const urlRisultati  = "https://docs.google.com/spreadsheets/d/e/2PACX-1vSn62RF4Iy-127UzyzGKApuvB8EjgE2O7k8zvv52EqHNfE-ph7FwbPb1xTQOBJEw_4bWo1zbOi0iDyx/pub?gid=896188335&single=true&output=csv";
 
+    const CACHE_MAX_AGE_MS = 24 * 60 * 60 * 1000; // 24 ore
+
     let currentLang = 'it';
     let currentEditorialeIndex = 0;
     let listaEditoriali = [];
     let notizieSalvate = [];
     let ultimaClassifica = [];
     let risultatiStagionali = [];
+    let prossimePartite = [];
     const traduzioniCache = {};
-
-    let prossimePartite = [
-      { competizione: "Champions League", avversario: "Stoccarda", luogo: "San Siro", data: "25/11/2026", orario: "21:00" },
-      { competizione: "Campionato", avversario: "Genoa", luogo: "San Siro", data: "28/11/2026", orario: "20:45" },
-      { competizione: "Coppa Italia", avversario: "Genoa", luogo: "San Siro", data: "01/12/2026", orario: "21:00" }
-    ];
 
     const i18n = {
       it: {
@@ -375,8 +470,8 @@
         avvisoTorna: "Torna all'ultimo editoriale di oggi →",
         etichettaOggi: "Il Punto Quotidiano",
         etichettaArchivio: "Dall'Archivio",
-        translatingEd: "",
-        translatedAutoEd: "",
+        translatingEd: "Traduzione in corso...",
+        translatedAutoEd: "Traduzione automatica (EN)",
         shareLabel: "Condividi editoriale:",
         copyLink: "Copia link",
         copied: "Copiato!",
@@ -387,13 +482,21 @@
         readOn: "Leggi l'articolo su",
         newsTitle: "Ultime Notizie",
         newsSubtitle: "Gli articoli e le notizie più rilevanti selezionati dalla redazione con link originale.",
+        emptyNews: "Nessuna notizia disponibile al momento.",
+        emptyEditorial: "Nessun editoriale disponibile al momento.",
+        emptyStandings: "Classifica non disponibile al momento.",
+        retry: "Riprova",
+        retryUpdate: "Riprova aggiornamento",
+        retryLoad: "Riprova a caricare",
+        staleCache: "Aggiornamento remoto non riuscito: mostro i dati salvati in cache del",
+        updatedAtPrefix: "Aggiornato al",
         fixturesTitle: "Prossimi Impegni Nerazzurri",
         fixturesSubtitle: "Calendario gare, orari e competizioni in programma.",
         noFixtures: "Nessuna partita in programma prossimamente.",
         homeLabel: "Casa",
         awayLabel: "Trasferta",
         standingsTitle: "Classifica Serie A",
-        standingsSubtitle: "Aggiornata in tempo reale.",
+        standingsSubtitle: "Aggiornata dal foglio Google.",
         thTeam: "Squadra",
         thPts: "PT",
         thMp: "G",
@@ -419,8 +522,8 @@
         footerGoat: "Statistiche aggregate senza cookie (GoatCounter)",
         modalTitle: "Privacy & Cookie — VoceInterista",
         modalP1: '<strong class="text-white">Titolare e contatti:</strong> VoceInterista è un progetto editoriale indipendente gestito da Agostino Tricella (contatto: <span class="text-yellow-400">atricella68@gmail.com</span>).',
-        modalP2: '<strong class="text-white">Cookie e tracciamento:</strong> il sito non utilizza cookie di profilazione né banner pubblicitari. Le visite vengono rilevate in forma aggregata e privacy-friendly tramite GoatCounter, senza cookie di tracciamento invasivi.',
-        modalP3: '<strong class="text-white">Dati tecnici e link esterni:</strong> l\'erogazione tramite GitHub Pages comporta i normali log tecnici di connessione. Cliccando sui link a fonti esterne, social o fogli dati si esce dal sito e si applicano le relative informative di terze parti.',
+        modalP2: '<strong class="text-white">Cookie e tracciamento:</strong> il sito non utilizza cookie di profilazione né banner pubblicitari. Le visite vengono rilevate in forma aggregata tramite GoatCounter, mentre le traduzioni dell\'editoriale (se richieste in EN) transitano da MyMemory e i dati del sito da GitHub Pages e Google Sheets.',
+        modalP3: '<strong class="text-white">Dati tecnici e link esterni:</strong> l\'erogazione tramite GitHub Pages e le risorse esterne (CDN, fogli Google, link a testate e social) comportano normali connessioni di rete e relative informative di terze parti.',
         modalClose: "Chiudi"
       },
       en: {
@@ -448,13 +551,21 @@
         readOn: "Read article on",
         newsTitle: "Latest News",
         newsSubtitle: "Key Inter stories selected by the editorial desk with original source links.",
+        emptyNews: "No news available right now.",
+        emptyEditorial: "No editorial available right now.",
+        emptyStandings: "Standings unavailable right now.",
+        retry: "Retry",
+        retryUpdate: "Retry sync",
+        retryLoad: "Try loading again",
+        staleCache: "Live sync failed: showing cached data from",
+        updatedAtPrefix: "Updated",
         fixturesTitle: "Upcoming Inter Fixtures",
         fixturesSubtitle: "Scheduled matches, kick-off times, and competitions.",
         noFixtures: "No upcoming fixtures scheduled.",
         homeLabel: "Home",
         awayLabel: "Away",
         standingsTitle: "Serie A Standings",
-        standingsSubtitle: "Updated live.",
+        standingsSubtitle: "Synced from Google Sheets.",
         thTeam: "Team",
         thPts: "PTS",
         thMp: "MP",
@@ -480,11 +591,90 @@
         footerGoat: "Cookieless aggregate analytics (GoatCounter)",
         modalTitle: "Privacy & Cookie — VoceInterista",
         modalP1: '<strong class="text-white">Controller & contact:</strong> VoceInterista is an independent editorial project managed by Agostino Tricella (contact: <span class="text-yellow-400">atricella68@gmail.com</span>).',
-        modalP2: '<strong class="text-white">Cookies & analytics:</strong> this site uses no profiling cookies or ad banners. Visits are measured in aggregate, privacy-friendly mode via GoatCounter without intrusive tracking cookies.',
-        modalP3: '<strong class="text-white">Technical logs & external links:</strong> delivery via GitHub Pages involves standard connection logs. Clicking external news, social, or data sheet links takes you to third-party sites governed by their own policies.',
+        modalP2: '<strong class="text-white">Cookies & analytics:</strong> this site uses no profiling cookies or ad banners. Aggregate analytics run via GoatCounter, while English editorial translations (when selected) use MyMemory and content/hosting relies on GitHub Pages and Google Sheets.',
+        modalP3: '<strong class="text-white">Technical logs & external links:</strong> delivery via GitHub Pages and external resources (CDNs, Google Sheets, news and social links) involve standard network connections and third-party terms.',
         modalClose: "Close"
       }
     };
+
+    function creaLinkSicuro(url) {
+      const raw = String(url || '').trim();
+      if (!raw) return null;
+      try {
+        const parsed = new URL(raw);
+        if (!['https:', 'http:'].includes(parsed.protocol)) return null;
+        return parsed.href;
+      } catch (e) {
+        return null;
+      }
+    }
+
+    function formattaDataAggiornamento(ts) {
+      if (!ts) return '';
+      try {
+        return new Date(ts).toLocaleString(currentLang === 'en' ? 'en-GB' : 'it-IT', {
+          day: '2-digit',
+          month: '2-digit',
+          year: 'numeric',
+          hour: '2-digit',
+          minute: '2-digit'
+        });
+      } catch (e) {
+        return '';
+      }
+    }
+
+    function impostaMetaAggiornamento(id, ts) {
+      const el = document.getElementById(id);
+      if (!el) return;
+      const t = i18n[currentLang] || i18n.it;
+      const formatted = formattaDataAggiornamento(ts);
+      el.textContent = formatted ? `${t.updatedAtPrefix}: ${formatted}` : '';
+    }
+
+    function impostaStatoSezione(sezione, tipo, timestamp) {
+      const box = document.getElementById(`stato-${sezione}`);
+      const txt = document.getElementById(`stato-${sezione}-testo`);
+      if (!box || !txt) return;
+      const t = i18n[currentLang] || i18n.it;
+
+      if (tipo === 'stale') {
+        const formatted = formattaDataAggiornamento(timestamp);
+        txt.textContent = `${t.staleCache} ${formatted || 'cache'}.`;
+        box.classList.remove('hidden');
+      } else {
+        txt.textContent = '';
+        box.classList.add('hidden');
+      }
+    }
+
+    function salvaInCache(chiave, dati) {
+      try {
+        localStorage.setItem('sn_' + chiave, JSON.stringify({
+          updatedAt: Date.now(),
+          data: dati
+        }));
+      } catch (e) {}
+    }
+
+    function leggiDaCache(chiave) {
+      try {
+        const raw = localStorage.getItem('sn_' + chiave);
+        if (!raw) return null;
+        const parsed = JSON.parse(raw);
+        if (parsed && Array.isArray(parsed.data)) {
+          const ts = Number(parsed.updatedAt) || 0;
+          const isFresh = ts > 0 && (Date.now() - ts) <= CACHE_MAX_AGE_MS;
+          return { data: parsed.data, updatedAt: ts, isFresh };
+        }
+        if (Array.isArray(parsed)) {
+          return { data: parsed, updatedAt: 0, isFresh: false };
+        }
+        return null;
+      } catch (e) {
+        return null;
+      }
+    }
 
     function traduciCompetizione(comp) {
       if (currentLang !== 'en') return comp;
@@ -511,7 +701,7 @@
       return (h >>> 0).toString(36);
     }
 
-    function èErroreTraduttore(txt) {
+    function isErroreTraduttore(txt) {
       const s = String(txt || '').toLowerCase();
       return s.includes('mymemory warning') || s.includes('query length limit') || s.includes('invalid language pair');
     }
@@ -525,7 +715,7 @@
 
       try {
         const cached = localStorage.getItem('sn_tr_en_' + key);
-        if (cached && !èErroreTraduttore(cached)) {
+        if (cached && !isErroreTraduttore(cached)) {
           traduzioniCache[key] = cached;
           return cached;
         }
@@ -563,14 +753,14 @@
           const out = data && data.responseData && data.responseData.translatedText
             ? String(data.responseData.translatedText).trim()
             : pezzo;
-          tradotti.push(èErroreTraduttore(out) ? pezzo : out);
+          tradotti.push(isErroreTraduttore(out) ? pezzo : out);
         } catch (err) {
           tradotti.push(pezzo);
         }
       }
 
       const risultato = tradotti.join(' ').trim() || pulito;
-      if (!èErroreTraduttore(risultato)) {
+      if (!isErroreTraduttore(risultato)) {
         traduzioniCache[key] = risultato;
         try { localStorage.setItem('sn_tr_en_' + key, risultato); } catch (e) {}
       }
@@ -621,13 +811,23 @@
       setText('editorial-adfree', t.editorialAdfree);
       setText('archive-title', t.archiveTitle);
 
+      setText('vuoto-ed-msg', t.emptyEditorial);
+      setText('retry-ed-btn', t.retryUpdate);
+      setText('retry-ed-empty-btn', t.retryLoad);
+
       setText('news-title', t.newsTitle);
       setText('news-subtitle', t.newsSubtitle);
+      setText('vuoto-news-msg', t.emptyNews);
+      setText('retry-news-btn', t.retry);
 
       setText('fixtures-title', t.fixturesTitle);
       setText('fixtures-subtitle', t.fixturesSubtitle);
+      setText('retry-partite-btn', t.retry);
+
       setText('standings-title', t.standingsTitle);
       setText('standings-subtitle', t.standingsSubtitle);
+      setText('vuoto-classifica-msg', t.emptyStandings);
+      setText('retry-classifica-btn', t.retry);
       setText('th-team', t.thTeam);
       setText('th-pts', t.thPts);
       setText('th-mp', t.thMp);
@@ -638,6 +838,7 @@
 
       setText('results-title', t.resultsTitle);
       setText('results-subtitle', t.resultsSubtitle);
+      setText('retry-risultati-btn', t.retry);
 
       setHtml('scudetti-heading', `<i class="fa-solid fa-star text-yellow-500"></i> ${t.scudettiHeading} <i class="fa-solid fa-star text-yellow-500"></i>`);
       setText('scudetti-subtitle', t.scudettiSubtitle);
@@ -668,6 +869,25 @@
           btnEn.className = "px-2.5 py-1.5 rounded-lg transition text-slate-300 hover:text-white";
         }
       }
+
+      aggiornaJsonLd();
+    }
+
+    function aggiornaJsonLd() {
+      const scriptEl = document.getElementById('jsonld-site');
+      if (!scriptEl) return;
+      try {
+        const parsed = JSON.parse(scriptEl.textContent);
+        const ed = listaEditoriali[currentEditorialeIndex] || listaEditoriali[0];
+        const articleNode = Array.isArray(parsed['@graph'])
+          ? parsed['@graph'].find(item => item['@type'] === 'NewsArticle')
+          : null;
+        if (articleNode) {
+          if (ed && ed.titolo) articleNode.headline = ed.titolo;
+          articleNode.inLanguage = currentLang;
+        }
+        scriptEl.textContent = JSON.stringify(parsed, null, 2);
+      } catch (e) {}
     }
 
     function setLanguage(lang) {
@@ -688,13 +908,28 @@
 
     function apriPrivacyModal() {
       const m = document.getElementById('privacy-modal');
-      if (m) { m.classList.remove('hidden'); m.classList.add('flex'); }
+      if (m) {
+        m.classList.remove('hidden');
+        m.classList.add('flex');
+        document.getElementById('modal-close-btn')?.focus();
+      }
     }
 
     function chiudiPrivacyModal() {
       const m = document.getElementById('privacy-modal');
-      if (m) { m.classList.add('hidden'); m.classList.remove('flex'); }
+      if (m) {
+        m.classList.add('hidden');
+        m.classList.remove('flex');
+        document.getElementById('footer-privacy-btn')?.focus();
+      }
     }
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        const m = document.getElementById('privacy-modal');
+        if (m && !m.classList.contains('hidden')) chiudiPrivacyModal();
+      }
+    });
 
     function switchTab(tabId) {
       document.querySelectorAll('.tab-content').forEach(el => el.classList.add('hidden'));
@@ -709,17 +944,6 @@
         btn.classList.add('bg-blue-700', 'text-white', 'shadow');
         btn.classList.remove('text-slate-300');
       }
-    }
-
-    function salvaInCache(chiave, dati) {
-      try { localStorage.setItem('sn_' + chiave, JSON.stringify(dati)); } catch (e) {}
-    }
-
-    function leggiDaCache(chiave) {
-      try {
-        const item = localStorage.getItem('sn_' + chiave);
-        return item ? JSON.parse(item) : null;
-      } catch (e) { return null; }
     }
 
     function pulisciTesto(val) {
@@ -744,7 +968,7 @@
 
     function fetchSicuro(url) {
       const controller = new AbortController();
-      const id = setTimeout(() => controller.abort(), 6000);
+      const id = setTimeout(() => controller.abort(), 6500);
       const urlAntiCache = url + (url.includes('?') ? '&' : '?') + '_t=' + Date.now();
       return fetch(urlAntiCache, { signal: controller.signal })
         .then(res => {
@@ -760,13 +984,13 @@
       return encodeURIComponent('"' + titolo + '" - VoceInterista: ' + window.location.href);
     }
 
-    function condividiWhatsApp() { window.open('https://api.whatsapp.com/send?text=' + getShareText(), '_blank'); }
+    function condividiWhatsApp() { window.open('https://api.whatsapp.com/send?text=' + getShareText(), '_blank', 'noopener,noreferrer'); }
 
     function condividiTelegram() {
       const ed = listaEditoriali[currentEditorialeIndex] || listaEditoriali[0] || {};
       const titolo = encodeURIComponent(ed.titolo || "VoceInterista");
       const url = encodeURIComponent(window.location.href);
-      window.open('https://t.me/share/url?url=' + url + '&text=' + titolo, '_blank');
+      window.open('https://t.me/share/url?url=' + url + '&text=' + titolo, '_blank', 'noopener,noreferrer');
     }
 
     function copiaLink() {
@@ -783,7 +1007,21 @@
     }
 
     async function mostraEditoriale(indice) {
-      if (!listaEditoriali || !listaEditoriali[indice]) return;
+      const loader = document.getElementById('loader-editoriale');
+      const contenuto = document.getElementById('contenuto-editoriale');
+      const vuoto = document.getElementById('vuoto-editoriale');
+
+      if (!listaEditoriali || !listaEditoriali[indice]) {
+        if (loader) loader.classList.add('hidden');
+        if (contenuto) contenuto.classList.add('hidden');
+        if (vuoto) vuoto.classList.remove('hidden');
+        return;
+      }
+
+      if (loader) loader.classList.add('hidden');
+      if (vuoto) vuoto.classList.add('hidden');
+      if (contenuto) contenuto.classList.remove('hidden');
+
       currentEditorialeIndex = indice;
       const t = i18n[currentLang] || i18n.it;
       const ed = listaEditoriali[indice];
@@ -798,6 +1036,7 @@
       if (p1El) p1El.textContent = ed.p1 || '';
       if (p2El) p2El.textContent = ed.p2 || '';
       if (dataEl) dataEl.textContent = ed.data || '';
+      aggiornaJsonLd();
 
       const avviso = document.getElementById('avviso-archivio');
       const etichetta = document.getElementById('etichetta-editoriale');
@@ -824,11 +1063,9 @@
           if (p2El) p2El.textContent = trad.p2;
           if (statoEl) statoEl.textContent = t.translatedAutoEd;
         }
-      } else {
-        if (statoEl) {
-          statoEl.textContent = '';
-          statoEl.classList.add('hidden');
-        }
+      } else if (statoEl) {
+        statoEl.textContent = '';
+        statoEl.classList.add('hidden');
       }
     }
 
@@ -838,6 +1075,7 @@
       if (!grid || !container) return;
       const t = i18n[currentLang] || i18n.it;
       grid.innerHTML = '';
+
       if (listaEditoriali.length <= 1) {
         container.classList.add('hidden');
         return;
@@ -852,35 +1090,57 @@
         card.className = "bg-inter-card border border-blue-900/40 rounded-xl p-5 flex flex-col justify-between hover:border-yellow-500/50 transition cursor-pointer group";
         card.onclick = () => mostraEditoriale(i);
 
-        const titoloId = `arch-titolo-${i}`;
-        const p1Id = `arch-p1-${i}`;
+        const topDiv = document.createElement('div');
+        const metaRow = document.createElement('div');
+        metaRow.className = "flex items-center justify-between text-xs mb-2";
 
-        card.innerHTML = `
-          <div>
-            <div class="flex items-center justify-between text-xs mb-2">
-              <span class="text-yellow-400 font-semibold"><i class="fa-regular fa-calendar mr-1"></i> ${ed.data}</span>
-              <span class="text-slate-500 text-[11px] group-hover:text-yellow-400 transition">&rarr;</span>
-            </div>
-            <h4 id="${titoloId}" class="font-bold text-white text-base leading-snug group-hover:text-yellow-400 transition mb-2">${ed.titolo}</h4>
-            <p id="${p1Id}" class="text-xs text-slate-400 line-clamp-2 leading-relaxed">${ed.p1}</p>
-          </div>
-          <div class="mt-4 pt-3 border-t border-slate-800/60">
-            <span class="text-xs font-semibold text-blue-400 group-hover:text-yellow-400 transition inline-flex items-center">
-              ${t.reRead} <i class="fa-solid fa-arrow-up-right-from-square ml-1.5 text-[10px]"></i>
-            </span>
-          </div>
-        `;
+        const dateSpan = document.createElement('span');
+        dateSpan.className = "text-yellow-400 font-semibold";
+        const calIcon = document.createElement('i');
+        calIcon.className = "fa-regular fa-calendar mr-1";
+        dateSpan.appendChild(calIcon);
+        dateSpan.appendChild(document.createTextNode(ed.data || ''));
+
+        const arrowSpan = document.createElement('span');
+        arrowSpan.className = "text-slate-500 text-[11px] group-hover:text-yellow-400 transition";
+        arrowSpan.textContent = "→";
+
+        metaRow.appendChild(dateSpan);
+        metaRow.appendChild(arrowSpan);
+
+        const titleEl = document.createElement('h4');
+        titleEl.className = "font-bold text-white text-base leading-snug group-hover:text-yellow-400 transition mb-2";
+        titleEl.textContent = ed.titolo || '';
+
+        const p1El = document.createElement('p');
+        p1El.className = "text-xs text-slate-400 line-clamp-2 leading-relaxed";
+        p1El.textContent = ed.p1 || '';
+
+        topDiv.appendChild(metaRow);
+        topDiv.appendChild(titleEl);
+        topDiv.appendChild(p1El);
+
+        const footerDiv = document.createElement('div');
+        footerDiv.className = "mt-4 pt-3 border-t border-slate-800/60";
+        const actionSpan = document.createElement('span');
+        actionSpan.className = "text-xs font-semibold text-blue-400 group-hover:text-yellow-400 transition inline-flex items-center";
+        actionSpan.textContent = t.reRead + " ";
+        const extIcon = document.createElement('i');
+        extIcon.className = "fa-solid fa-arrow-up-right-from-square ml-1.5 text-[10px]";
+        actionSpan.appendChild(extIcon);
+        footerDiv.appendChild(actionSpan);
+
+        card.appendChild(topDiv);
+        card.appendChild(footerDiv);
         grid.appendChild(card);
 
         if (langSnapshot === 'en') {
           traduciTestoInInglese(ed.titolo || '').then(titoloEn => {
-            const el = document.getElementById(titoloId);
-            if (el && currentLang === 'en' && titoloEn) el.textContent = titoloEn;
+            if (currentLang === 'en' && titoloEn) titleEl.textContent = titoloEn;
           }).catch(() => {});
 
           traduciTestoInInglese(ed.p1 || '').then(p1En => {
-            const el = document.getElementById(p1Id);
-            if (el && currentLang === 'en' && p1En) el.textContent = p1En;
+            if (currentLang === 'en' && p1En) p1El.textContent = p1En;
           }).catch(() => {});
         }
       }
@@ -889,64 +1149,114 @@
     function renderNotizie(notizie) {
       const gridNews = document.getElementById('news-grid');
       const loaderNews = document.getElementById('loader-news');
+      const vuotoNews = document.getElementById('vuoto-news');
       if (!gridNews) return;
       const t = i18n[currentLang] || i18n.it;
       gridNews.innerHTML = '';
-      if (notizie && notizie.length > 0) {
-        notizie.forEach(r => {
-          const card = document.createElement('article');
-          card.className = "bg-inter-card border border-blue-900/40 rounded-xl p-5 flex flex-col justify-between hover:border-yellow-500/50 transition shadow group";
-          card.innerHTML = `
-            <div>
-              <div class="flex justify-between items-center text-xs mb-3">
-                <span class="bg-blue-950 text-yellow-400 border border-blue-800/80 px-2 py-0.5 rounded font-semibold">${r.fonte}</span>
-                <span class="text-slate-500">${r.tempo}</span>
-              </div>
-              <h3 class="font-bold text-base text-white mb-2 leading-snug group-hover:text-yellow-400 transition">${r.titolo}</h3>
-              <p class="text-sm text-slate-400 leading-relaxed mb-4">${r.riassunto}</p>
-            </div>
-            <div class="pt-3 border-t border-slate-800/60">
-              <a href="${r.link}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center text-xs font-semibold text-blue-400 group-hover:text-yellow-400 transition w-full">
-                ${t.readOn} ${r.fonte} <i class="fa-solid fa-arrow-up-right-from-square ml-auto text-[10px]"></i>
-              </a>
-            </div>
-          `;
-          gridNews.appendChild(card);
-        });
-        if (loaderNews) loaderNews.classList.add('hidden');
-        gridNews.classList.remove('hidden');
+
+      if (loaderNews) loaderNews.classList.add('hidden');
+
+      if (!notizie || notizie.length === 0) {
+        gridNews.classList.add('hidden');
+        if (vuotoNews) vuotoNews.classList.remove('hidden');
+        return;
       }
+
+      if (vuotoNews) vuotoNews.classList.add('hidden');
+
+      notizie.forEach(r => {
+        const card = document.createElement('article');
+        card.className = "bg-inter-card border border-blue-900/40 rounded-xl p-5 flex flex-col justify-between hover:border-yellow-500/50 transition shadow group";
+
+        const topDiv = document.createElement('div');
+        const badgeRow = document.createElement('div');
+        badgeRow.className = "flex justify-between items-center text-xs mb-3";
+
+        const fonteSpan = document.createElement('span');
+        fonteSpan.className = "bg-blue-950 text-yellow-400 border border-blue-800/80 px-2 py-0.5 rounded font-semibold";
+        fonteSpan.textContent = r.fonte || 'Fonte';
+
+        const tempoSpan = document.createElement('span');
+        tempoSpan.className = "text-slate-500";
+        tempoSpan.textContent = r.tempo || '';
+
+        badgeRow.appendChild(fonteSpan);
+        badgeRow.appendChild(tempoSpan);
+
+        const h3 = document.createElement('h3');
+        h3.className = "font-bold text-base text-white mb-2 leading-snug group-hover:text-yellow-400 transition";
+        h3.textContent = r.titolo || '';
+
+        const p = document.createElement('p');
+        p.className = "text-sm text-slate-400 leading-relaxed mb-4";
+        p.textContent = r.riassunto || '';
+
+        topDiv.appendChild(badgeRow);
+        topDiv.appendChild(h3);
+        topDiv.appendChild(p);
+
+        const linkSafe = creaLinkSicuro(r.link);
+        const bottomDiv = document.createElement('div');
+        bottomDiv.className = "pt-3 border-t border-slate-800/60";
+
+        if (linkSafe) {
+          const a = document.createElement('a');
+          a.href = linkSafe;
+          a.target = "_blank";
+          a.rel = "noopener noreferrer";
+          a.className = "inline-flex items-center text-xs font-semibold text-blue-400 group-hover:text-yellow-400 transition w-full";
+          a.textContent = `${t.readOn} ${r.fonte || 'fonte'}`;
+          const icon = document.createElement('i');
+          icon.className = "fa-solid fa-arrow-up-right-from-square ml-auto text-[10px]";
+          a.appendChild(icon);
+          bottomDiv.appendChild(a);
+        }
+
+        card.appendChild(topDiv);
+        card.appendChild(bottomDiv);
+        gridNews.appendChild(card);
+      });
+
+      gridNews.classList.remove('hidden');
     }
 
     function parseDataItaliana(strData) {
       if (!strData) return null;
-      const parti = strData.split('/');
+      const parti = String(strData).split('/');
       if (parti.length !== 3) return null;
-      
+
       const giorno = parseInt(parti[0].trim(), 10);
       const mese = parseInt(parti[1].trim(), 10) - 1;
       let anno = parseInt(parti[2].trim(), 10);
-      
+
       if (isNaN(giorno) || isNaN(mese) || isNaN(anno)) return null;
       if (anno < 100) anno += 2000;
       return new Date(anno, mese, giorno, 23, 59, 59);
     }
 
-    function isMatchCasa(luogo) {
-      const t = (luogo || '').toLowerCase();
-      return t.includes('casa') || t.includes('home') || t.includes('san siro') || t.includes('meazza') || t.includes('milano');
+    function isMatchCasa(valoreCasaTrasferta, luogo) {
+      const raw = String(valoreCasaTrasferta || '').trim().toLowerCase();
+      if (raw === 'casa' || raw === 'home' || raw === 'c' || raw === 'h') return true;
+      if (raw === 'trasferta' || raw === 'away' || raw === 't' || raw === 'a') return false;
+
+      const l = String(luogo || '').toLowerCase();
+      if (l.includes('trasferta') || l.includes('away')) return false;
+      return l.includes('casa') || l.includes('home') || l.includes('san siro') || l.includes('meazza');
     }
 
     function renderPartite() {
       const partiteContainer = document.getElementById('partite-grid');
+      const loaderPartite = document.getElementById('loader-partite');
       if (!partiteContainer) return;
       const t = i18n[currentLang] || i18n.it;
       partiteContainer.innerHTML = '';
 
+      if (loaderPartite) loaderPartite.classList.add('hidden');
+
       const oggi = new Date();
       oggi.setHours(0, 0, 0, 0);
 
-      const filtrate = prossimePartite
+      const filtrate = (prossimePartite || [])
         .filter(p => {
           const dataMatch = parseDataItaliana(p.data);
           return dataMatch !== null && dataMatch >= oggi;
@@ -955,44 +1265,80 @@
         .slice(0, 3);
 
       if (filtrate.length === 0) {
-        partiteContainer.innerHTML = `
-          <div class="col-span-3 text-center text-slate-500 py-8">
-            <i class="fa-solid fa-info-circle mr-2"></i> ${t.noFixtures}
-          </div>
-        `;
+        const emptyBox = document.createElement('div');
+        emptyBox.className = "col-span-3 text-center text-slate-500 py-8";
+        emptyBox.textContent = t.noFixtures;
+        partiteContainer.appendChild(emptyBox);
+        partiteContainer.classList.remove('hidden');
         return;
       }
 
       filtrate.forEach(p => {
         const compLabel = traduciCompetizione(p.competizione);
         const isUcl = compLabel.toLowerCase().includes('champions');
-        const badgeStyle = isUcl ? 'bg-yellow-500/20 text-yellow-400 border-yellow-500/30' : 'bg-blue-600/20 text-blue-400 border-blue-500/30';
-        const casa = isMatchCasa(p.luogo);
+        const badgeStyle = isUcl
+          ? 'bg-yellow-500/20 text-yellow-400 border-yellow-500/30'
+          : 'bg-blue-600/20 text-blue-400 border-blue-500/30';
+        const casa = isMatchCasa(p.casaTrasferta, p.luogo);
         const squadraCasa = casa ? 'INTER' : p.avversario;
         const squadraTrasferta = casa ? p.avversario : 'INTER';
-        const stileCasa = casa ? 'text-white font-extrabold' : 'text-slate-300 font-bold';
-        const stileTrasferta = casa ? 'text-slate-300 font-bold' : 'text-white font-extrabold';
-        const luogoLabel = p.luogo || (casa ? 'San Siro' : t.awayLabel);
+        const luogoLabel = p.luogo || (casa ? t.homeLabel : t.awayLabel);
 
         const card = document.createElement('div');
         card.className = "bg-inter-card border border-blue-900/40 rounded-xl p-5 hover:border-yellow-500/50 transition shadow relative overflow-hidden";
-        card.innerHTML = `
-          <div class="flex items-center justify-between mb-3">
-            <span class="text-xs border px-2 py-0.5 rounded font-semibold ${badgeStyle}">${compLabel}</span>
-            <span class="text-xs text-slate-400"><i class="fa-regular fa-clock mr-1"></i>${p.orario}</span>
-          </div>
-          <div class="flex items-center justify-between my-4">
-            <span class="text-lg ${stileCasa}">${squadraCasa}</span>
-            <span class="text-xs text-yellow-500 font-bold bg-yellow-500/10 border border-yellow-500/30 px-2 py-1 rounded">VS</span>
-            <span class="text-lg ${stileTrasferta}">${squadraTrasferta}</span>
-          </div>
-          <div class="pt-3 border-t border-slate-800/60 flex items-center justify-between text-xs text-slate-400">
-            <span><i class="fa-regular fa-calendar mr-1"></i>${p.data}</span>
-            <span><i class="fa-solid fa-location-dot mr-1 text-slate-500"></i>${luogoLabel}</span>
-          </div>
-        `;
+
+        const topRow = document.createElement('div');
+        topRow.className = "flex items-center justify-between mb-3";
+
+        const compBadge = document.createElement('span');
+        compBadge.className = `text-xs border px-2 py-0.5 rounded font-semibold ${badgeStyle}`;
+        compBadge.textContent = compLabel;
+
+        const oraSpan = document.createElement('span');
+        oraSpan.className = "text-xs text-slate-400";
+        oraSpan.textContent = p.orario || '';
+
+        topRow.appendChild(compBadge);
+        topRow.appendChild(oraSpan);
+
+        const matchRow = document.createElement('div');
+        matchRow.className = "flex items-center justify-between my-4 gap-2";
+
+        const homeTeam = document.createElement('span');
+        homeTeam.className = casa ? "text-lg text-white font-extrabold" : "text-lg text-slate-300 font-bold";
+        homeTeam.textContent = squadraCasa;
+
+        const vsBadge = document.createElement('span');
+        vsBadge.className = "text-xs text-yellow-500 font-bold bg-yellow-500/10 border border-yellow-500/30 px-2 py-1 rounded shrink-0";
+        vsBadge.textContent = "VS";
+
+        const awayTeam = document.createElement('span');
+        awayTeam.className = casa ? "text-lg text-slate-300 font-bold text-right" : "text-lg text-white font-extrabold text-right";
+        awayTeam.textContent = squadraTrasferta;
+
+        matchRow.appendChild(homeTeam);
+        matchRow.appendChild(vsBadge);
+        matchRow.appendChild(awayTeam);
+
+        const bottomRow = document.createElement('div');
+        bottomRow.className = "pt-3 border-t border-slate-800/60 flex items-center justify-between text-xs text-slate-400";
+
+        const dataSpan = document.createElement('span');
+        dataSpan.textContent = p.data;
+
+        const luogoSpan = document.createElement('span');
+        luogoSpan.textContent = luogoLabel;
+
+        bottomRow.appendChild(dataSpan);
+        bottomRow.appendChild(luogoSpan);
+
+        card.appendChild(topRow);
+        card.appendChild(matchRow);
+        card.appendChild(bottomRow);
         partiteContainer.appendChild(card);
       });
+
+      partiteContainer.classList.remove('hidden');
     }
 
     function renderRisultati() {
@@ -1001,6 +1347,8 @@
       if (!risultatiContainer) return;
       const t = i18n[currentLang] || i18n.it;
       risultatiContainer.innerHTML = '';
+
+      if (loader) loader.classList.add('hidden');
 
       const ordinati = [...risultatiStagionali].sort((a, b) => {
         const da = parseDataItaliana(a.data);
@@ -1012,12 +1360,10 @@
       });
 
       if (ordinati.length === 0) {
-        risultatiContainer.innerHTML = `
-          <div class="col-span-3 text-center text-slate-500 py-8">
-            <i class="fa-solid fa-info-circle mr-2"></i> ${t.noResultsArchive}
-          </div>
-        `;
-        if (loader) loader.classList.add('hidden');
+        const emptyBox = document.createElement('div');
+        emptyBox.className = "col-span-3 text-center text-slate-500 py-8";
+        emptyBox.textContent = t.noResultsArchive;
+        risultatiContainer.appendChild(emptyBox);
         risultatiContainer.classList.remove('hidden');
         return;
       }
@@ -1026,13 +1372,13 @@
         const partiRis = String(r.risultato || '').split(/[-–:]/);
         const golSinistra = parseInt(partiRis[0], 10);
         const golDestra = parseInt(partiRis[1], 10);
-        const casa = isMatchCasa(r.luogo);
+        const casa = isMatchCasa(r.casaTrasferta, r.luogo);
 
         const golInter = casa ? golSinistra : golDestra;
         const golAvv = casa ? golDestra : golSinistra;
 
         let esitoColor = "border-slate-800";
-        let badgeEsito = "N";
+        let badgeEsito = currentLang === 'en' ? "D" : "N";
         let badgeColor = "bg-slate-700 text-slate-100";
 
         if (!isNaN(golInter) && !isNaN(golAvv)) {
@@ -1044,160 +1390,287 @@
             esitoColor = "border-rose-500/40";
             badgeEsito = currentLang === 'en' ? "L" : "P";
             badgeColor = "bg-rose-600 text-white";
-          } else {
-            badgeEsito = currentLang === 'en' ? "D" : "N";
           }
         }
 
         const compLabel = traduciCompetizione(r.competizione);
         const isUcl = compLabel.toLowerCase().includes('champions');
-        const badgeStyle = isUcl ? 'bg-yellow-500/20 text-yellow-400 border-yellow-500/30' : 'bg-blue-600/20 text-blue-400 border-blue-500/30';
+        const badgeStyle = isUcl
+          ? 'bg-yellow-500/20 text-yellow-400 border-yellow-500/30'
+          : 'bg-blue-600/20 text-blue-400 border-blue-500/30';
 
         const card = document.createElement('div');
         card.className = `bg-inter-card border ${esitoColor} rounded-xl p-5 hover:border-yellow-500/50 transition shadow relative overflow-hidden`;
-        card.innerHTML = `
-          <div class="flex items-center justify-between mb-3">
-            <span class="text-xs border px-2 py-0.5 rounded font-semibold ${badgeStyle}">${compLabel}</span>
-            <span class="text-xs text-slate-400"><i class="fa-regular fa-calendar mr-1"></i>${r.data}</span>
-          </div>
-          <div class="flex items-center justify-between my-3 gap-2">
-            <div class="flex flex-col">
-              <span class="text-base font-bold text-white">${casa ? 'INTER' : r.avversario}</span>
-              <span class="text-xs text-slate-400">${casa ? t.homeLabel : t.awayLabel}</span>
-            </div>
-            <div class="flex items-center gap-2 shrink-0">
-              <span class="text-xl font-black text-white px-3 py-1 bg-slate-900 rounded-lg">${r.risultato}</span>
-              <span class="w-6 h-6 rounded-full flex items-center justify-center font-black text-xs ${badgeColor}">${badgeEsito}</span>
-            </div>
-            <div class="flex flex-col text-right">
-              <span class="text-base font-bold text-white">${casa ? r.avversario : 'INTER'}</span>
-              <span class="text-xs text-slate-400">${casa ? t.awayLabel : t.homeLabel}</span>
-            </div>
-          </div>
-          <div class="pt-3 border-t border-slate-800/60 mt-4 text-xs">
-            <span class="text-slate-500 block mb-1 font-semibold"><i class="fa-solid fa-futbol mr-1 text-yellow-500"></i> ${t.scorersLabel}</span>
-            <span class="text-slate-300 italic block leading-relaxed">${r.marcatori || t.noScorers}</span>
-          </div>
-        `;
+
+        const topRow = document.createElement('div');
+        topRow.className = "flex items-center justify-between mb-3";
+
+        const compBadge = document.createElement('span');
+        compBadge.className = `text-xs border px-2 py-0.5 rounded font-semibold ${badgeStyle}`;
+        compBadge.textContent = compLabel;
+
+        const dataSpan = document.createElement('span');
+        dataSpan.className = "text-xs text-slate-400";
+        dataSpan.textContent = r.data || '';
+
+        topRow.appendChild(compBadge);
+        topRow.appendChild(dataSpan);
+
+        const scoreRow = document.createElement('div');
+        scoreRow.className = "flex items-center justify-between my-3 gap-2";
+
+        const leftBox = document.createElement('div');
+        leftBox.className = "flex flex-col";
+        const leftName = document.createElement('span');
+        leftName.className = "text-base font-bold text-white";
+        leftName.textContent = casa ? 'INTER' : r.avversario;
+        const leftSide = document.createElement('span');
+        leftSide.className = "text-xs text-slate-400";
+        leftSide.textContent = casa ? t.homeLabel : t.awayLabel;
+        leftBox.appendChild(leftName);
+        leftBox.appendChild(leftSide);
+
+        const midBox = document.createElement('div');
+        midBox.className = "flex items-center gap-2 shrink-0";
+        const scoreEl = document.createElement('span');
+        scoreEl.className = "text-xl font-black text-white px-3 py-1 bg-slate-900 rounded-lg";
+        scoreEl.textContent = r.risultato || '';
+        const resBadge = document.createElement('span');
+        resBadge.className = `w-6 h-6 rounded-full flex items-center justify-center font-black text-xs ${badgeColor}`;
+        resBadge.textContent = badgeEsito;
+        midBox.appendChild(scoreEl);
+        midBox.appendChild(resBadge);
+
+        const rightBox = document.createElement('div');
+        rightBox.className = "flex flex-col text-right";
+        const rightName = document.createElement('span');
+        rightName.className = "text-base font-bold text-white";
+        rightName.textContent = casa ? r.avversario : 'INTER';
+        const rightSide = document.createElement('span');
+        rightSide.className = "text-xs text-slate-400";
+        rightSide.textContent = casa ? t.awayLabel : t.homeLabel;
+        rightBox.appendChild(rightName);
+        rightBox.appendChild(rightSide);
+
+        scoreRow.appendChild(leftBox);
+        scoreRow.appendChild(midBox);
+        scoreRow.appendChild(rightBox);
+
+        const scorersBox = document.createElement('div');
+        scorersBox.className = "pt-3 border-t border-slate-800/60 mt-4 text-xs";
+        const scorersLabel = document.createElement('span');
+        scorersLabel.className = "text-slate-500 block mb-1 font-semibold";
+        scorersLabel.textContent = t.scorersLabel;
+        const scorersValue = document.createElement('span');
+        scorersValue.className = "text-slate-300 italic block leading-relaxed";
+        scorersValue.textContent = r.marcatori || t.noScorers;
+        scorersBox.appendChild(scorersLabel);
+        scorersBox.appendChild(scorersValue);
+
+        card.appendChild(topRow);
+        card.appendChild(scoreRow);
+        card.appendChild(scorersBox);
         risultatiContainer.appendChild(card);
       });
 
-      if (loader) loader.classList.add('hidden');
       risultatiContainer.classList.remove('hidden');
     }
 
     function renderTabellaClassifica(dati) {
-      ultimaClassifica = dati;
+      ultimaClassifica = Array.isArray(dati) ? dati : [];
       const classificaBody = document.getElementById('classifica-body');
       const loader = document.getElementById('loader-classifica');
       const tabella = document.getElementById('classifica-tabella');
+      const vuoto = document.getElementById('vuoto-classifica');
       if (!classificaBody) return;
       classificaBody.innerHTML = '';
-      dati.forEach(r => {
-        const isInter = r.squadra.toLowerCase().includes('inter');
-        const posNum = parseInt(r.pos) || 0;
-        const rowClass = isInter ? "bg-blue-950/60 font-bold text-white border-l-4 border-yellow-500" : "hover:bg-slate-900/50 transition";
-        let indicator = `<span class="text-slate-500 text-xs">${r.pos}</span>`;
-        if (posNum > 0 && posNum <= 4) indicator = `<span class="text-blue-400 font-bold text-xs">${r.pos}</span>`;
-        else if (posNum === 5) indicator = `<span class="text-amber-400 font-bold text-xs">${r.pos}</span>`;
+
+      if (loader) loader.classList.add('hidden');
+
+      if (ultimaClassifica.length === 0) {
+        if (tabella) tabella.classList.add('hidden');
+        if (vuoto) vuoto.classList.remove('hidden');
+        return;
+      }
+
+      if (vuoto) vuoto.classList.add('hidden');
+
+      ultimaClassifica.forEach(r => {
+        const isInter = String(r.squadra || '').toLowerCase().includes('inter');
+        const rowClass = isInter
+          ? "bg-blue-950/60 font-bold text-white border-l-4 border-yellow-500"
+          : "hover:bg-slate-900/50 transition";
+
         const tr = document.createElement('tr');
         tr.className = rowClass;
-        tr.innerHTML = `
-          <td class="py-3 px-4 text-center">${indicator}</td>
-          <td class="py-3 px-4 flex items-center gap-2">
-            ${isInter ? '<span class="w-2 h-2 rounded-full bg-yellow-400"></span>' : ''}
-            <span class="${isInter ? 'text-yellow-400 font-extrabold' : 'text-slate-200'}">${r.squadra}</span>
-          </td>
-          <td class="py-3 px-3 text-center text-yellow-400 font-extrabold">${r.pt}</td>
-          <td class="py-3 px-3 text-center text-slate-400">${r.g}</td>
-          <td class="py-3 px-3 text-center text-slate-400">${r.v}</td>
-          <td class="py-3 px-3 text-center text-slate-400">${r.n}</td>
-          <td class="py-3 px-3 text-center text-slate-400">${r.p}</td>
-          <td class="py-3 px-3 text-center text-slate-400">${r.dr}</td>
-        `;
+
+        const tdPos = document.createElement('td');
+        tdPos.className = "py-3 px-4 text-center text-xs";
+        tdPos.classList.add(isInter ? "text-yellow-400" : "text-slate-400");
+        tdPos.textContent = r.pos;
+
+        const tdTeam = document.createElement('td');
+        tdTeam.className = "py-3 px-4 flex items-center gap-2";
+        if (isInter) {
+          const dot = document.createElement('span');
+          dot.className = "w-2 h-2 rounded-full bg-yellow-400 shrink-0";
+          tdTeam.appendChild(dot);
+        }
+        const teamName = document.createElement('span');
+        teamName.className = isInter ? "text-yellow-400 font-extrabold" : "text-slate-200";
+        teamName.textContent = r.squadra;
+        tdTeam.appendChild(teamName);
+
+        const tdPt = document.createElement('td');
+        tdPt.className = "py-3 px-3 text-center text-yellow-400 font-extrabold";
+        tdPt.textContent = r.pt;
+
+        const makeStatCell = (val) => {
+          const td = document.createElement('td');
+          td.className = "py-3 px-3 text-center text-slate-400";
+          td.textContent = val;
+          return td;
+        };
+
+        tr.appendChild(tdPos);
+        tr.appendChild(tdTeam);
+        tr.appendChild(tdPt);
+        tr.appendChild(makeStatCell(r.g));
+        tr.appendChild(makeStatCell(r.v));
+        tr.appendChild(makeStatCell(r.n));
+        tr.appendChild(makeStatCell(r.p));
+        tr.appendChild(makeStatCell(r.dr));
         classificaBody.appendChild(tr);
       });
-      if (loader) loader.classList.add('hidden');
+
       if (tabella) tabella.classList.remove('hidden');
     }
 
     function caricaDaCacheLocale() {
       const edCache = leggiDaCache('editoriale');
-      if (edCache && edCache.length > 0) {
-        listaEditoriali = edCache;
+      if (edCache && edCache.data.length > 0) {
+        listaEditoriali = edCache.data;
         mostraEditoriale(0);
         renderArchivioEditoriali();
-        document.getElementById('loader-editoriale')?.classList.add('hidden');
-        document.getElementById('contenuto-editoriale')?.classList.remove('hidden');
+        impostaMetaAggiornamento('meta-aggiornamento-ed', edCache.updatedAt);
       }
+
       const newsCache = leggiDaCache('news');
-      if (newsCache && newsCache.length > 0) { notizieSalvate = newsCache; renderNotizie(newsCache); }
+      if (newsCache && newsCache.data.length > 0) {
+        notizieSalvate = newsCache.data;
+        renderNotizie(newsCache.data);
+        impostaMetaAggiornamento('meta-aggiornamento-news', newsCache.updatedAt);
+      }
+
       const partiteCache = leggiDaCache('partite');
-      if (partiteCache && partiteCache.length > 0) { prossimePartite = partiteCache; renderPartite(); }
+      if (partiteCache && partiteCache.data.length > 0) {
+        prossimePartite = partiteCache.data;
+        renderPartite();
+        impostaMetaAggiornamento('meta-aggiornamento-partite', partiteCache.updatedAt);
+      }
+
       const classificaCache = leggiDaCache('classifica');
-      if (classificaCache && classificaCache.length > 0) renderTabellaClassifica(classificaCache);
+      if (classificaCache && classificaCache.data.length > 0) {
+        renderTabellaClassifica(classificaCache.data);
+        impostaMetaAggiornamento('meta-aggiornamento-classifica', classificaCache.updatedAt);
+      }
+
       const risultatiCache = leggiDaCache('risultati');
-      if (risultatiCache && risultatiCache.length > 0) { risultatiStagionali = risultatiCache; renderRisultati(); }
+      if (risultatiCache && risultatiCache.data.length > 0) {
+        risultatiStagionali = risultatiCache.data;
+        renderRisultati();
+        impostaMetaAggiornamento('meta-aggiornamento-risultati', risultatiCache.updatedAt);
+      }
+    }
+
+    function gestisciErroreSezione(sezione, cacheKey, onEmpty) {
+      const cached = leggiDaCache(cacheKey);
+      if (cached && cached.data.length > 0) {
+        impostaStatoSezione(sezione, 'stale', cached.updatedAt);
+        return;
+      }
+      impostaStatoSezione(sezione, 'none');
+      if (typeof onEmpty === 'function') onEmpty();
     }
 
     function sincronizzaConGoogle() {
       // 1. EDITORIALE
       fetchSicuro(urlEditoriale).then(csvText => {
-        Papa.parse(csvText, { header: true, skipEmptyLines: 'greedy', complete: function(results) {
-          const freschi = [];
-          if (results.data) {
-            results.data.forEach(riga => {
-              if (!riga) return;
-              const chiavi = Object.keys(riga);
-              const valori = chiavi.filter(k => k !== '__parsed_extra').map(k => pulisciTesto(riga[k])).filter(v => v !== '');
-              if (valori.length === 0) return;
-              let data = leggiValore(riga, 'data', 'giorno', 'date') || valori[0] || 'Oggi';
-              let titolo = leggiValore(riga, 'titolo', 'title') || valori[1] || 'Editoriale';
-              let p1 = leggiValore(riga, 'paragrafo1', 'paragrafo 1', 'testo') || valori[2] || '';
-              let p2 = leggiValore(riga, 'paragrafo2', 'paragrafo 2') || valori[3] || '';
-              if (titolo) freschi.push({ data, titolo, p1, p2 });
-            });
+        Papa.parse(csvText, {
+          header: true,
+          skipEmptyLines: 'greedy',
+          complete: function(results) {
+            const freschi = [];
+            if (results.data) {
+              results.data.forEach(riga => {
+                if (!riga) return;
+                const chiavi = Object.keys(riga);
+                const valori = chiavi.filter(k => k !== '__parsed_extra').map(k => pulisciTesto(riga[k])).filter(v => v !== '');
+                if (valori.length === 0) return;
+                const data = leggiValore(riga, 'data', 'giorno', 'date') || valori[0] || 'Oggi';
+                const titolo = leggiValore(riga, 'titolo', 'title') || valori[1] || '';
+                const p1 = leggiValore(riga, 'paragrafo1', 'paragrafo 1', 'testo') || valori[2] || '';
+                const p2 = leggiValore(riga, 'paragrafo2', 'paragrafo 2') || valori[3] || '';
+                if (titolo) freschi.push({ data, titolo, p1, p2 });
+              });
+            }
+            if (freschi.length > 0) {
+              listaEditoriali = freschi;
+              salvaInCache('editoriale', freschi);
+              impostaStatoSezione('editoriale', 'none');
+              impostaMetaAggiornamento('meta-aggiornamento-ed', Date.now());
+              mostraEditoriale(0);
+              renderArchivioEditoriali();
+            } else {
+              gestisciErroreSezione('editoriale', 'editoriale', () => mostraEditoriale(-1));
+            }
           }
-          if (freschi.length > 0) {
-            listaEditoriali = freschi;
-            salvaInCache('editoriale', freschi);
-            mostraEditoriale(0);
-            renderArchivioEditoriali();
-            document.getElementById('loader-editoriale')?.classList.add('hidden');
-            document.getElementById('contenuto-editoriale')?.classList.remove('hidden');
-          }
-        }});
-      }).catch(e => {});
+        });
+      }).catch(() => {
+        gestisciErroreSezione('editoriale', 'editoriale', () => mostraEditoriale(-1));
+      });
 
       // 2. NEWS
       fetchSicuro(urlNews).then(csvText => {
-        Papa.parse(csvText, { header: true, skipEmptyLines: 'greedy', complete: function(results) {
-          const fresche = [];
-          if (results.data) {
-            results.data.forEach(riga => {
-              if (!riga) return;
-              const valori = Object.keys(riga).filter(k => k !== '__parsed_extra').map(k => pulisciTesto(riga[k])).filter(v => v !== '');
-              const titolo = leggiValore(riga, 'titolo', 'notizia') || valori[0];
-              if (!titolo) return;
-              const fonte = leggiValore(riga, 'fonte', 'giornale') || valori[1] || 'Stampa';
-              const tempo = leggiValore(riga, 'tempo', 'data') || valori[2] || 'Oggi';
-              const riassunto = leggiValore(riga, 'riassunto', 'descrizione') || valori[3] || '';
-              const link = leggiValore(riga, 'link', 'url') || valori[4] || '#';
-              fresche.push({ titolo, fonte, tempo, riassunto, link });
-            });
+        Papa.parse(csvText, {
+          header: true,
+          skipEmptyLines: 'greedy',
+          complete: function(results) {
+            const fresche = [];
+            if (results.data) {
+              results.data.forEach(riga => {
+                if (!riga) return;
+                const valori = Object.keys(riga).filter(k => k !== '__parsed_extra').map(k => pulisciTesto(riga[k])).filter(v => v !== '');
+                const titolo = leggiValore(riga, 'titolo', 'notizia') || valori[0];
+                if (!titolo) return;
+                const fonte = leggiValore(riga, 'fonte', 'giornale') || valori[1] || 'Stampa';
+                const tempo = leggiValore(riga, 'tempo', 'data') || valori[2] || '';
+                const riassunto = leggiValore(riga, 'riassunto', 'descrizione') || valori[3] || '';
+                const link = leggiValore(riga, 'link', 'url') || valori[4] || '';
+                fresche.push({ titolo, fonte, tempo, riassunto, link });
+              });
+            }
+            if (fresche.length > 0) {
+              notizieSalvate = fresche;
+              salvaInCache('news', fresche);
+              impostaStatoSezione('news', 'none');
+              impostaMetaAggiornamento('meta-aggiornamento-news', Date.now());
+              renderNotizie(fresche);
+            } else {
+              gestisciErroreSezione('news', 'news', () => renderNotizie([]));
+            }
           }
-          if (fresche.length > 0) {
-            notizieSalvate = fresche;
-            salvaInCache('news', fresche);
-            renderNotizie(fresche);
-          }
-        }});
-      }).catch(e => {});
+        });
+      }).catch(() => {
+        gestisciErroreSezione('news', 'news', () => renderNotizie([]));
+      });
 
       // 3. CLASSIFICA
-      if (urlClassifica && urlClassifica.startsWith('http')) {
-        fetchSicuro(urlClassifica).then(csvText => {
-          Papa.parse(csvText, { header: true, skipEmptyLines: 'greedy', complete: function(results) {
+      fetchSicuro(urlClassifica).then(csvText => {
+        Papa.parse(csvText, {
+          header: true,
+          skipEmptyLines: 'greedy',
+          complete: function(results) {
             const righe = [];
             if (results.data) {
               results.data.forEach(riga => {
@@ -1212,109 +1685,137 @@
                 let dr = leggiValore(riga, 'dr', 'diff');
                 const chiavi = Object.keys(riga);
                 if (!squadra && chiavi.length >= 8) {
-                  pos = riga[chiavi[0]]; squadra = riga[chiavi[1]]; pt = riga[chiavi[2]];
-                  g = riga[chiavi[3]]; v = riga[chiavi[4]]; n = riga[chiavi[5]];
-                  p = riga[chiavi[6]]; dr = riga[chiavi[9]] || riga[chiavi[7]] || '0';
+                  pos = riga[chiavi[0]];
+                  squadra = riga[chiavi[1]];
+                  pt = riga[chiavi[2]];
+                  g = riga[chiavi[3]];
+                  v = riga[chiavi[4]];
+                  n = riga[chiavi[5]];
+                  p = riga[chiavi[6]];
+                  dr = riga[chiavi[9]] || riga[chiavi[7]] || '0';
                 }
                 if (squadra) {
                   squadra = squadra.replace(/[\*\[\]\(\)]/g, '').replace(/[0-9]/g, '').trim();
                   if (squadra.length > 2 && !squadra.toLowerCase().includes('retrocessione')) {
+                    const posNum = parseInt(String(pos).replace(/[^\d-]/g, ''), 10);
                     righe.push({
-                      pos: parseInt(String(pos).replace(/[\*\.]/g, '')) || (righe.length + 1),
-                      squadra: squadra,
-                      pt: String(pt || '0').replace(/[\*\.]/g, '').trim(),
-                      g: String(g || '0').replace(/\*/g, '').trim(),
-                      v: String(v || '0').replace(/\*/g, '').trim(),
-                      n: String(n || '0').replace(/\*/g, '').trim(),
-                      p: String(p || '0').replace(/\*/g, '').trim(),
-                      dr: String(dr || '0').replace(/\*/g, '').trim()
+                      pos: Number.isFinite(posNum) ? posNum : (righe.length + 1),
+                      squadra,
+                      pt: String(pt || '0').replace(/[^\d-]/g, '') || '0',
+                      g: String(g || '0').replace(/[^\d-]/g, '') || '0',
+                      v: String(v || '0').replace(/[^\d-]/g, '') || '0',
+                      n: String(n || '0').replace(/[^\d-]/g, '') || '0',
+                      p: String(p || '0').replace(/[^\d-]/g, '') || '0',
+                      dr: String(dr || '0').trim() || '0'
                     });
                   }
                 }
               });
             }
-            if (righe.length > 0) { salvaInCache('classifica', righe); renderTabellaClassifica(righe); }
-          }});
-        }).catch(e => {});
-      }
+            if (righe.length > 0) {
+              salvaInCache('classifica', righe);
+              impostaStatoSezione('classifica', 'none');
+              impostaMetaAggiornamento('meta-aggiornamento-classifica', Date.now());
+              renderTabellaClassifica(righe);
+            } else {
+              gestisciErroreSezione('classifica', 'classifica', () => renderTabellaClassifica([]));
+            }
+          }
+        });
+      }).catch(() => {
+        gestisciErroreSezione('classifica', 'classifica', () => renderTabellaClassifica([]));
+      });
 
       // 4. PARTITE
-      if (urlPartite && urlPartite.startsWith('http')) {
-        fetchSicuro(urlPartite).then(csvText => {
-          Papa.parse(csvText, { header: true, skipEmptyLines: 'greedy', complete: function(results) {
+      fetchSicuro(urlPartite).then(csvText => {
+        Papa.parse(csvText, {
+          header: true,
+          skipEmptyLines: 'greedy',
+          complete: function(results) {
+            const partiteLette = [];
             if (results.data && results.data.length > 0) {
-              const partiteLette = [];
-              const primeRighe = results.data[0];
-              const keys = Object.keys(primeRighe).map(k => k.trim().toLowerCase());
-              
+              const keys = Object.keys(results.data[0]).map(k => k.trim().toLowerCase());
               const idxCompetizione = keys.findIndex(k => k.includes('competizione') || k.includes('torneo'));
               const idxAvversario = keys.findIndex(k => k.includes('avversario') || k.includes('squadra'));
               const idxLuogo = keys.findIndex(k => k.includes('luogo') || k.includes('stadio'));
               const idxData = keys.findIndex(k => k.includes('data'));
               const idxOrario = keys.findIndex(k => k.includes('orario'));
+              const idxCasaTrasferta = keys.findIndex(k => k.includes('casa_trasferta') || k.includes('casa/trasferta') || k === 'casa' || k === 'trasferta');
 
               results.data.forEach(r => {
                 if (!r) return;
-                const rKeys = Object.keys(r);
-                const rValori = rKeys.map(k => pulisciTesto(r[k]));
-                
-                let comp = (idxCompetizione !== -1) ? rValori[idxCompetizione] : rValori[0];
-                let avv  = (idxAvversario !== -1) ? rValori[idxAvversario] : rValori[1];
-                let luog = (idxLuogo !== -1) ? rValori[idxLuogo] : rValori[2];
-                let dat  = (idxData !== -1) ? rValori[idxData] : rValori[3];
-                let orar = (idxOrario !== -1) ? rValori[idxOrario] : rValori[4];
+                const rValori = Object.keys(r).map(k => pulisciTesto(r[k]));
+                const comp = idxCompetizione !== -1 ? rValori[idxCompetizione] : rValori[0];
+                let avv = idxAvversario !== -1 ? rValori[idxAvversario] : rValori[1];
+                const luog = idxLuogo !== -1 ? rValori[idxLuogo] : rValori[2];
+                const dat = idxData !== -1 ? rValori[idxData] : rValori[3];
+                const orar = idxOrario !== -1 ? rValori[idxOrario] : rValori[4];
+                const casaTrasf = idxCasaTrasferta !== -1 ? rValori[idxCasaTrasferta] : '';
 
                 if (avv) {
                   avv = avv.replace(/\binter\b/gi, '').replace(/\bvs\.?\b/gi, '').replace(/^[\s\-–—:]+|[\s\-–—:]+$/g, '').trim();
                   if (avv.length > 1 && dat && dat.includes('/')) {
-                    partiteLette.push({ 
-                      competizione: comp || 'Serie A', 
-                      avversario: avv, 
-                      luogo: luog || '', 
-                      data: dat, 
-                      orario: orar || '20:45' 
+                    partiteLette.push({
+                      competizione: comp || 'Serie A',
+                      avversario: avv,
+                      luogo: luog || '',
+                      casaTrasferta: casaTrasf,
+                      data: dat,
+                      orario: orar || '20:45'
                     });
                   }
                 }
               });
-
-              if (partiteLette.length > 0) {
-                prossimePartite = partiteLette;
-                salvaInCache('partite', prossimePartite);
-                renderPartite();
-              }
             }
-          }});
-        }).catch(e => {});
-      }
+
+            if (partiteLette.length > 0) {
+              prossimePartite = partiteLette;
+              salvaInCache('partite', prossimePartite);
+              impostaStatoSezione('partite', 'none');
+              impostaMetaAggiornamento('meta-aggiornamento-partite', Date.now());
+              renderPartite();
+            } else {
+              gestisciErroreSezione('partite', 'partite', () => {
+                prossimePartite = [];
+                renderPartite();
+              });
+            }
+          }
+        });
+      }).catch(() => {
+        gestisciErroreSezione('partite', 'partite', () => {
+          prossimePartite = [];
+          renderPartite();
+        });
+      });
 
       // 5. RISULTATI
-      if (urlRisultati && urlRisultati.startsWith('http')) {
-        fetchSicuro(urlRisultati).then(csvText => {
-          Papa.parse(csvText, { header: true, skipEmptyLines: 'greedy', complete: function(results) {
+      fetchSicuro(urlRisultati).then(csvText => {
+        Papa.parse(csvText, {
+          header: true,
+          skipEmptyLines: 'greedy',
+          complete: function(results) {
+            const risultatiLetti = [];
             if (results.data && results.data.length > 0) {
-              const risultatiLetti = [];
-              const primeRighe = results.data[0];
-              const keys = Object.keys(primeRighe).map(k => k.trim().toLowerCase());
-
+              const keys = Object.keys(results.data[0]).map(k => k.trim().toLowerCase());
               const idxData = keys.findIndex(k => k.includes('data'));
               const idxCompetizione = keys.findIndex(k => k.includes('competizione') || k.includes('torneo'));
               const idxAvversario = keys.findIndex(k => k.includes('avversario') || k.includes('squadra'));
               const idxRisultato = keys.findIndex(k => k.includes('risultato') || k.includes('punteggio'));
               const idxMarcatori = keys.findIndex(k => k.includes('marcatori') || k.includes('gol'));
               const idxLuogo = keys.findIndex(k => k.includes('luogo') || k.includes('stadio'));
+              const idxCasaTrasferta = keys.findIndex(k => k.includes('casa_trasferta') || k.includes('casa/trasferta') || k === 'casa' || k === 'trasferta');
 
               results.data.forEach(r => {
                 if (!r) return;
-                const rKeys = Object.keys(r);
-                const rValori = rKeys.map(k => pulisciTesto(r[k]));
-
-                let dat  = (idxData !== -1) ? rValori[idxData] : rValori[0];
-                let comp = (idxCompetizione !== -1) ? rValori[idxCompetizione] : rValori[1];
-                let avv  = (idxAvversario !== -1) ? rValori[idxAvversario] : rValori[2];
-                let ris  = (idxRisultato !== -1) ? rValori[idxRisultato] : rValori[3];
-                let marc = (idxMarcatori !== -1) ? rValori[idxMarcatori] : rValori[4];
-                let luog = (idxLuogo !== -1) ? rValori[idxLuogo] : rValori[5];
+                const rValori = Object.keys(r).map(k => pulisciTesto(r[k]));
+                const dat = idxData !== -1 ? rValori[idxData] : rValori[0];
+                const comp = idxCompetizione !== -1 ? rValori[idxCompetizione] : rValori[1];
+                const avv = idxAvversario !== -1 ? rValori[idxAvversario] : rValori[2];
+                const ris = idxRisultato !== -1 ? rValori[idxRisultato] : rValori[3];
+                const marc = idxMarcatori !== -1 ? rValori[idxMarcatori] : rValori[4];
+                const luog = idxLuogo !== -1 ? rValori[idxLuogo] : rValori[5];
+                const casaTrasf = idxCasaTrasferta !== -1 ? rValori[idxCasaTrasferta] : '';
 
                 if (avv && ris) {
                   risultatiLetti.push({
@@ -1323,22 +1824,27 @@
                     avversario: avv,
                     risultato: ris,
                     marcatori: marc || '',
-                    luogo: luog || 'Casa'
+                    luogo: luog || '',
+                    casaTrasferta: casaTrasf
                   });
                 }
               });
-
-              if (risultatiLetti.length > 0) {
-                risultatiStagionali = risultatiLetti;
-                salvaInCache('risultati', risultatiStagionali);
-                renderRisultati();
-              } else {
-                renderRisultati();
-              }
             }
-          }});
-        }).catch(e => { renderRisultati(); });
-      }
+
+            if (risultatiLetti.length > 0) {
+              risultatiStagionali = risultatiLetti;
+              salvaInCache('risultati', risultatiStagionali);
+              impostaStatoSezione('risultati', 'none');
+              impostaMetaAggiornamento('meta-aggiornamento-risultati', Date.now());
+              renderRisultati();
+            } else {
+              gestisciErroreSezione('risultati', 'risultati', () => renderRisultati());
+            }
+          }
+        });
+      }).catch(() => {
+        gestisciErroreSezione('risultati', 'risultati', () => renderRisultati());
+      });
     }
 
     // -------------------------------------------------------------
@@ -1373,36 +1879,57 @@
       if (!container) return;
       const t = i18n[currentLang] || i18n.it;
       container.innerHTML = '';
+
       scudettiData.forEach(s => {
-        let badge = '';
-        let borderClass = 'border-blue-900/40 hover:border-blue-500/50';
-        
+        const hasHighlight = Boolean(s.nota && (s.nota.includes('Stella') || s.nota.includes('Triplete') || s.nota.includes('Leggenda')));
+        const borderClass = hasHighlight
+          ? 'border-yellow-500/50 shadow-[0_0_12px_rgba(234,179,8,0.15)]'
+          : 'border-blue-900/40 hover:border-blue-500/50';
+
+        const card = document.createElement('div');
+        card.className = `bg-inter-card border ${borderClass} rounded-xl p-3 flex flex-col items-center text-center relative transition group cursor-default`;
+
         if (s.nota) {
-          const notaTesto = traduciNotaScudetto(s.nota);
-          badge = `<span class="absolute -top-2 -right-2 bg-yellow-500 text-slate-900 text-[9px] font-black px-1.5 py-0.5 rounded shadow-lg border border-yellow-300 z-10 uppercase tracking-tight">${notaTesto}</span>`;
-          if (s.nota.includes('Stella') || s.nota.includes('Triplete') || s.nota.includes('Leggenda')) {
-            borderClass = 'border-yellow-500/50 shadow-[0_0_12px_rgba(234,179,8,0.15)]';
-          }
+          const badge = document.createElement('span');
+          badge.className = "absolute -top-2 -right-2 bg-yellow-500 text-slate-900 text-[9px] font-black px-1.5 py-0.5 rounded shadow-lg border border-yellow-300 z-10 uppercase tracking-tight";
+          badge.textContent = traduciNotaScudetto(s.nota);
+          card.appendChild(badge);
         }
-        
-        container.innerHTML += `
-          <div class="bg-inter-card border ${borderClass} rounded-xl p-3 flex flex-col items-center text-center relative transition group cursor-default">
-            ${badge}
-            <div class="text-[32px] leading-none font-black text-white/5 absolute top-2 right-2 select-none">${s.num}</div>
-            
-            <div class="scudetto-icon mb-1.5">
-              <div class="w-1/3 h-full bg-green-600"></div>
-              <div class="w-1/3 h-full bg-white"></div>
-              <div class="w-1/3 h-full bg-red-600"></div>
-            </div>
-            
-            <h4 class="font-black text-white text-base tracking-widest mb-1 z-10">${s.anno}</h4>
-            <div class="w-6 h-[2px] bg-yellow-500/60 mb-1.5 z-10"></div>
-            
-            <p class="text-[10px] text-slate-300 mb-0.5 z-10 w-full truncate"><span class="text-slate-500">${t.coachLabel}</span> ${s.mister}</p>
-            <p class="text-[10px] text-yellow-400 font-semibold z-10 w-full truncate"><i class="fa-solid fa-futbol text-[9px] mr-1"></i>${s.bomber}</p>
-          </div>
-        `;
+
+        const numBg = document.createElement('div');
+        numBg.className = "text-[32px] leading-none font-black text-white/5 absolute top-2 right-2 select-none";
+        numBg.textContent = s.num;
+
+        const flag = document.createElement('div');
+        flag.className = "scudetto-icon mb-1.5";
+        flag.innerHTML = '<div class="w-1/3 h-full bg-green-600"></div><div class="w-1/3 h-full bg-white"></div><div class="w-1/3 h-full bg-red-600"></div>';
+
+        const annoEl = document.createElement('h4');
+        annoEl.className = "font-black text-white text-base tracking-widest mb-1 z-10";
+        annoEl.textContent = s.anno;
+
+        const divider = document.createElement('div');
+        divider.className = "w-6 h-[2px] bg-yellow-500/60 mb-1.5 z-10";
+
+        const misterEl = document.createElement('p');
+        misterEl.className = "text-[10px] text-slate-300 mb-0.5 z-10 w-full truncate";
+        const misterLabel = document.createElement('span');
+        misterLabel.className = "text-slate-500";
+        misterLabel.textContent = t.coachLabel + " ";
+        misterEl.appendChild(misterLabel);
+        misterEl.appendChild(document.createTextNode(s.mister));
+
+        const bomberEl = document.createElement('p');
+        bomberEl.className = "text-[10px] text-yellow-400 font-semibold z-10 w-full truncate";
+        bomberEl.textContent = s.bomber;
+
+        card.appendChild(numBg);
+        card.appendChild(flag);
+        card.appendChild(annoEl);
+        card.appendChild(divider);
+        card.appendChild(misterEl);
+        card.appendChild(bomberEl);
+        container.appendChild(card);
       });
     }
 
@@ -1468,34 +1995,69 @@
       if (!container) return;
       const t = i18n[currentLang] || i18n.it;
       container.innerHTML = '';
-      if (items.length === 0) { 
-        if (noResults) noResults.classList.remove('hidden'); 
-        return; 
+
+      if (items.length === 0) {
+        if (noResults) noResults.classList.remove('hidden');
+        return;
       }
       if (noResults) noResults.classList.add('hidden');
+
       items.forEach(item => {
         const isEn = currentLang === 'en';
         const titolo = isEn ? (item.titoloEn || item.titolo) : item.titolo;
         const categoria = isEn ? (item.categoriaEn || item.categoria) : item.categoria;
         const dettagli = isEn ? (item.dettagliEn || item.dettagli) : item.dettagli;
 
-        container.innerHTML += `
-          <div class="bg-inter-card border border-blue-900/40 rounded-xl p-5 hover:border-yellow-500/50 transition flex flex-col justify-between">
-            <div>
-              <div class="flex justify-between items-baseline mb-2">
-                <span class="text-xs font-bold text-yellow-500 tracking-wider">${item.anno}</span>
-                <span class="text-xs bg-slate-800 text-slate-300 px-2 py-0.5 rounded border border-slate-700">${categoria}</span>
-              </div>
-              <h3 class="text-lg font-bold text-white mb-2">${titolo}</h3>
-              <p class="text-sm text-slate-400 leading-relaxed">${dettagli}</p>
-            </div>
-            <div class="mt-4 pt-3 border-t border-slate-800/60">
-              <a href="${item.link}" target="_blank" rel="noopener noreferrer" class="text-blue-400 hover:text-yellow-400 text-xs font-semibold inline-flex items-center">
-                ${t.wikiLink} <i class="fa-solid fa-arrow-up-right-from-square ml-1.5 text-[10px]"></i>
-              </a>
-            </div>
-          </div>
-        `;
+        const card = document.createElement('div');
+        card.className = "bg-inter-card border border-blue-900/40 rounded-xl p-5 hover:border-yellow-500/50 transition flex flex-col justify-between";
+
+        const topDiv = document.createElement('div');
+        const metaRow = document.createElement('div');
+        metaRow.className = "flex justify-between items-baseline mb-2";
+
+        const annoSpan = document.createElement('span');
+        annoSpan.className = "text-xs font-bold text-yellow-500 tracking-wider";
+        annoSpan.textContent = item.anno;
+
+        const catSpan = document.createElement('span');
+        catSpan.className = "text-xs bg-slate-800 text-slate-300 px-2 py-0.5 rounded border border-slate-700";
+        catSpan.textContent = categoria;
+
+        metaRow.appendChild(annoSpan);
+        metaRow.appendChild(catSpan);
+
+        const h3 = document.createElement('h3');
+        h3.className = "text-lg font-bold text-white mb-2";
+        h3.textContent = titolo;
+
+        const p = document.createElement('p');
+        p.className = "text-sm text-slate-400 leading-relaxed";
+        p.textContent = dettagli;
+
+        topDiv.appendChild(metaRow);
+        topDiv.appendChild(h3);
+        topDiv.appendChild(p);
+
+        card.appendChild(topDiv);
+
+        const linkSafe = creaLinkSicuro(item.link);
+        if (linkSafe) {
+          const footerDiv = document.createElement('div');
+          footerDiv.className = "mt-4 pt-3 border-t border-slate-800/60";
+          const a = document.createElement('a');
+          a.href = linkSafe;
+          a.target = "_blank";
+          a.rel = "noopener noreferrer";
+          a.className = "text-blue-400 hover:text-yellow-400 text-xs font-semibold inline-flex items-center";
+          a.textContent = t.wikiLink + " ";
+          const icon = document.createElement('i');
+          icon.className = "fa-solid fa-arrow-up-right-from-square ml-1.5 text-[10px]";
+          a.appendChild(icon);
+          footerDiv.appendChild(a);
+          card.appendChild(footerDiv);
+        }
+
+        container.appendChild(card);
       });
     }
 
@@ -1512,14 +2074,12 @@
 
     applyLanguageUI();
     renderScudetti();
-    renderPartite();
     renderHistory(datiStorici);
     caricaDaCacheLocale();
     sincronizzaConGoogle();
   </script>
 </body>
 </html>
-
 
 
 
