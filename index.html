@@ -69,28 +69,36 @@
         </div>
         <div>
           <div class="text-xl font-bold tracking-tight">VOCE <span class="text-yellow-500">INTERISTA</span></div>
-          <p class="text-xs text-blue-300">100% Libero da pubblicità, da un interista per gli interisti</p>
+          <p id="header-tagline" class="text-xs text-blue-300">100% Libero da pubblicità, da un interista per gli interisti</p>
         </div>
       </div>
 
-      <!-- Navigazione Schede -->
-      <nav class="flex gap-2 bg-slate-900/60 p-1.5 rounded-xl border border-blue-900/40 text-sm overflow-x-auto w-full md:w-auto">
-        <button onclick="switchTab('editoriale')" id="tab-editoriale" class="nav-btn px-4 py-2 rounded-lg font-medium transition bg-blue-700 text-white shadow whitespace-nowrap">
-          <i class="fa-solid fa-pen-fancy mr-2"></i>Editoriale
-        </button>
-        <button onclick="switchTab('news')" id="tab-news" class="nav-btn px-4 py-2 rounded-lg font-medium transition text-slate-300 hover:text-white whitespace-nowrap">
-          <i class="fa-solid fa-newspaper mr-2"></i>Ultime Notizie
-        </button>
-        <button onclick="switchTab('partite')" id="tab-partite" class="nav-btn px-4 py-2 rounded-lg font-medium transition text-slate-300 hover:text-white whitespace-nowrap">
-          <i class="fa-solid fa-calendar-days mr-2"></i>Partite & Classifica
-        </button>
-        <button onclick="switchTab('risultati')" id="tab-risultati" class="nav-btn px-4 py-2 rounded-lg font-medium transition text-slate-300 hover:text-white whitespace-nowrap">
-          <i class="fa-solid fa-square-poll-horizontal mr-2"></i>Risultati
-        </button>
-        <button onclick="switchTab('storia')" id="tab-storia" class="nav-btn px-4 py-2 rounded-lg font-medium transition text-slate-300 hover:text-white whitespace-nowrap">
-          <i class="fa-solid fa-trophy mr-2"></i>Archivio Storico
-        </button>
-      </nav>
+      <div class="flex items-center gap-2 w-full md:w-auto justify-between md:justify-end">
+        <!-- Navigazione Schede -->
+        <nav class="flex gap-2 bg-slate-900/60 p-1.5 rounded-xl border border-blue-900/40 text-sm overflow-x-auto">
+          <button onclick="switchTab('editoriale')" id="tab-editoriale" class="nav-btn px-3.5 py-2 rounded-lg font-medium transition bg-blue-700 text-white shadow whitespace-nowrap">
+            <i class="fa-solid fa-pen-fancy mr-2"></i><span id="nav-txt-editoriale">Editoriale</span>
+          </button>
+          <button onclick="switchTab('news')" id="tab-news" class="nav-btn px-3.5 py-2 rounded-lg font-medium transition text-slate-300 hover:text-white whitespace-nowrap">
+            <i class="fa-solid fa-newspaper mr-2"></i><span id="nav-txt-news">Ultime Notizie</span>
+          </button>
+          <button onclick="switchTab('partite')" id="tab-partite" class="nav-btn px-3.5 py-2 rounded-lg font-medium transition text-slate-300 hover:text-white whitespace-nowrap">
+            <i class="fa-solid fa-calendar-days mr-2"></i><span id="nav-txt-partite">Partite & Classifica</span>
+          </button>
+          <button onclick="switchTab('risultati')" id="tab-risultati" class="nav-btn px-3.5 py-2 rounded-lg font-medium transition text-slate-300 hover:text-white whitespace-nowrap">
+            <i class="fa-solid fa-square-poll-horizontal mr-2"></i><span id="nav-txt-risultati">Risultati</span>
+          </button>
+          <button onclick="switchTab('storia')" id="tab-storia" class="nav-btn px-3.5 py-2 rounded-lg font-medium transition text-slate-300 hover:text-white whitespace-nowrap">
+            <i class="fa-solid fa-trophy mr-2"></i><span id="nav-txt-storia">Archivio Storico</span>
+          </button>
+        </nav>
+
+        <!-- Selettore Lingua IT / EN -->
+        <div class="flex items-center bg-slate-900/80 p-1 rounded-xl border border-blue-900/50 text-xs font-bold shrink-0">
+          <button onclick="setLanguage('it')" id="lang-btn-it" class="px-2.5 py-1.5 rounded-lg transition bg-yellow-500 text-slate-950">IT</button>
+          <button onclick="setLanguage('en')" id="lang-btn-en" class="px-2.5 py-1.5 rounded-lg transition text-slate-300 hover:text-white">EN</button>
+        </div>
+      </div>
     </div>
   </header>
 
@@ -102,9 +110,9 @@
       <div id="avviso-archivio" class="hidden mb-4 p-3 bg-blue-950/80 border border-yellow-500/50 rounded-xl flex items-center justify-between text-xs text-yellow-300 shadow">
         <span class="flex items-center gap-2">
           <i class="fa-solid fa-clock-rotate-left text-yellow-400"></i>
-          Stai leggendo un editoriale passato (<b id="avviso-archivio-data"></b>)
+          <span id="avviso-archivio-prefisso">Stai leggendo un editoriale passato</span> (<b id="avviso-archivio-data"></b>)
         </span>
-        <button onclick="mostraEditoriale(0)" class="underline hover:text-white font-bold ml-3">
+        <button onclick="mostraEditoriale(0)" id="avviso-archivio-torna" class="underline hover:text-white font-bold ml-3">
           Torna all'ultimo editoriale di oggi &rarr;
         </button>
       </div>
@@ -139,7 +147,7 @@
 
           <div class="mt-8 pt-5 border-t border-slate-800/80 flex flex-wrap items-center justify-between gap-3">
             <span class="text-xs text-slate-400 font-medium flex items-center gap-1.5">
-              <i class="fa-solid fa-share-nodes text-yellow-500"></i> Condividi editoriale:
+              <i class="fa-solid fa-share-nodes text-yellow-500"></i> <span id="share-label">Condividi editoriale:</span>
             </span>
             <div class="flex items-center gap-2">
               <button onclick="condividiWhatsApp()" class="inline-flex items-center gap-1.5 bg-emerald-600/20 hover:bg-emerald-600/30 text-emerald-400 border border-emerald-500/30 px-3 py-1.5 rounded-lg text-xs font-semibold transition active:scale-95">
@@ -156,15 +164,15 @@
         </div>
 
         <div class="mt-6 pt-5 border-t border-slate-800 flex items-center justify-between text-xs text-slate-400">
-          <span>A cura della Redazione VoceInterista</span>
-          <span>Spazio libero da pubblicità</span>
+          <span id="editorial-author">A cura della Redazione VoceInterista</span>
+          <span id="editorial-adfree">Spazio libero da pubblicità</span>
         </div>
       </div>
 
       <div id="sezione-archivio-editoriali" class="mt-10 hidden">
         <div class="mb-4 flex items-center gap-2">
           <i class="fa-solid fa-box-archive text-yellow-500 text-lg"></i>
-          <h3 class="text-xl font-bold text-white">Archivio Editoriali Precedenti</h3>
+          <h3 id="archive-title" class="text-xl font-bold text-white">Archivio Editoriali Precedenti</h3>
         </div>
         <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4" id="archivio-editoriali-grid"></div>
       </div>
@@ -174,8 +182,8 @@
     <section id="section-news" class="tab-content hidden">
       <div class="mb-6 flex justify-between items-center">
         <div>
-          <h2 class="text-2xl font-bold">Ultime Notizie</h2>
-          <p class="text-sm text-slate-400">Gli articoli e le notizie più rilevanti selezionati dalla redazione con link originale.</p>
+          <h2 id="news-title" class="text-2xl font-bold">Ultime Notizie</h2>
+          <p id="news-subtitle" class="text-sm text-slate-400">Gli articoli e le notizie più rilevanti selezionati dalla redazione con link originale.</p>
         </div>
       </div>
       
@@ -195,8 +203,8 @@
     <section id="section-partite" class="tab-content hidden">
       <div class="mb-10">
         <div class="mb-4">
-          <h2 class="text-2xl font-bold text-white">Prossimi Impegni Nerazzurri</h2>
-          <p class="text-sm text-slate-400">Calendario gare, orari e competizioni in programma.</p>
+          <h2 id="fixtures-title" class="text-2xl font-bold text-white">Prossimi Impegni Nerazzurri</h2>
+          <p id="fixtures-subtitle" class="text-sm text-slate-400">Calendario gare, orari e competizioni in programma.</p>
         </div>
         <div class="grid grid-cols-1 md:grid-cols-3 gap-4" id="partite-grid"></div>
       </div>
@@ -204,8 +212,8 @@
       <div>
         <div class="mb-4 flex items-center justify-between">
           <div>
-            <h2 class="text-2xl font-bold text-white">Classifica Serie A</h2>
-            <p class="text-sm text-slate-400">Aggiornata in tempo reale.</p>
+            <h2 id="standings-title" class="text-2xl font-bold text-white">Classifica Serie A</h2>
+            <p id="standings-subtitle" class="text-sm text-slate-400">Aggiornata in tempo reale.</p>
           </div>
           <div class="flex items-center gap-3 text-xs text-slate-400">
             <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-blue-500 inline-block"></span> Champions</span>
@@ -226,13 +234,13 @@
               <thead class="bg-slate-900/80 text-xs uppercase text-slate-400 border-b border-blue-900/40">
                 <tr>
                   <th scope="col" class="py-3 px-4 w-12 text-center">#</th>
-                  <th scope="col" class="py-3 px-4">Squadra</th>
-                  <th scope="col" class="py-3 px-3 text-center font-bold text-yellow-500">PT</th>
-                  <th scope="col" class="py-3 px-3 text-center">G</th>
-                  <th scope="col" class="py-3 px-3 text-center">V</th>
-                  <th scope="col" class="py-3 px-3 text-center">N</th>
-                  <th scope="col" class="py-3 px-3 text-center">P</th>
-                  <th scope="col" class="py-3 px-3 text-center">DR</th>
+                  <th scope="col" id="th-team" class="py-3 px-4">Squadra</th>
+                  <th scope="col" id="th-pts" class="py-3 px-3 text-center font-bold text-yellow-500">PT</th>
+                  <th scope="col" id="th-mp" class="py-3 px-3 text-center">G</th>
+                  <th scope="col" id="th-w" class="py-3 px-3 text-center">V</th>
+                  <th scope="col" id="th-d" class="py-3 px-3 text-center">N</th>
+                  <th scope="col" id="th-l" class="py-3 px-3 text-center">P</th>
+                  <th scope="col" id="th-gd" class="py-3 px-3 text-center">DR</th>
                 </tr>
               </thead>
               <tbody id="classifica-body" class="divide-y divide-slate-800/60 font-medium"></tbody>
@@ -245,8 +253,8 @@
     <!-- SEZIONE 4: RISULTATI STAGIONALI -->
     <section id="section-risultati" class="tab-content hidden">
       <div class="mb-6">
-        <h2 class="text-2xl font-bold text-white">Risultati Stagionali</h2>
-        <p class="text-sm text-slate-400">Punteggi, dettagli e marcatori delle partite dell'Inter aggiornati dal foglio Google.</p>
+        <h2 id="results-title" class="text-2xl font-bold text-white">Risultati Stagionali</h2>
+        <p id="results-subtitle" class="text-sm text-slate-400">Punteggi, dettagli e marcatori delle partite dell'Inter aggiornati dal foglio Google.</p>
       </div>
       
       <div id="loader-risultati" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 animate-pulse">
@@ -263,12 +271,12 @@
     <section id="section-storia" class="tab-content hidden">
       <div class="mb-14">
         <div class="text-center mb-8">
-          <h2 class="text-2xl md:text-3xl font-black text-white uppercase tracking-widest flex items-center justify-center gap-3">
+          <h2 id="scudetti-heading" class="text-2xl md:text-3xl font-black text-white uppercase tracking-widest flex items-center justify-center gap-3">
             <i class="fa-solid fa-star text-yellow-500"></i>
             I 21 Scudetti
             <i class="fa-solid fa-star text-yellow-500"></i>
           </h2>
-          <p class="text-sm text-slate-400 mt-2">La cavalcata tricolore dal 1910 alla gloria di oggi.</p>
+          <p id="scudetti-subtitle" class="text-sm text-slate-400 mt-2">La cavalcata tricolore dal 1910 alla gloria di oggi.</p>
         </div>
         
         <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-7 gap-3" id="scudetti-grid"></div>
@@ -278,8 +286,8 @@
 
       <div class="mb-6 flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
         <div>
-          <h2 class="text-2xl font-bold">Momenti Leggendari</h2>
-          <p class="text-sm text-slate-400">Cerca un anno, una coppa o una leggenda nella storia nerazzurra.</p>
+          <h2 id="history-heading" class="text-2xl font-bold">Momenti Leggendari</h2>
+          <p id="history-subtitle" class="text-sm text-slate-400">Cerca un anno, una coppa o una leggenda nella storia nerazzurra.</p>
         </div>
         <div class="relative w-full md:w-80">
           <i class="fa-solid fa-magnifying-glass absolute left-3 top-3.5 text-slate-400 text-sm"></i>
@@ -296,13 +304,13 @@
 
   <!-- Footer -->
   <footer class="bg-slate-950 border-t border-slate-900 py-6 text-center text-xs text-slate-500 space-y-2">
-    <p>VoceInterista — Spazio libero dedicato all'Inter. Nessun cookie di profilazione o banner pubblicitario.</p>
+    <p id="footer-main">VoceInterista — Spazio libero dedicato all'Inter. Nessun cookie di profilazione o banner pubblicitario.</p>
     <p>
-      <button onclick="apriPrivacyModal()" class="underline hover:text-slate-300 transition">
+      <button onclick="apriPrivacyModal()" id="footer-privacy-btn" class="underline hover:text-slate-300 transition">
         Privacy &amp; Cookie Info
       </button>
       <span class="mx-2">&middot;</span>
-      <span>Statistiche aggregate senza cookie (GoatCounter)</span>
+      <span id="footer-goatcounter">Statistiche aggregate senza cookie (GoatCounter)</span>
     </p>
   </footer>
 
@@ -310,18 +318,18 @@
   <div id="privacy-modal" class="fixed inset-0 bg-black/75 hidden items-center justify-center p-4 z-50">
     <div class="bg-inter-card border border-blue-900/60 rounded-2xl max-w-lg w-full p-6 text-left shadow-2xl space-y-4">
       <div class="flex items-center justify-between border-b border-slate-800 pb-3">
-        <h3 class="text-base font-bold text-white">Privacy &amp; Cookie — VoceInterista</h3>
+        <h3 id="modal-privacy-title" class="text-base font-bold text-white">Privacy &amp; Cookie — VoceInterista</h3>
         <button onclick="chiudiPrivacyModal()" class="text-slate-400 hover:text-white text-sm" aria-label="Chiudi">
           <i class="fa-solid fa-xmark"></i>
         </button>
       </div>
       <div class="text-xs text-slate-300 space-y-2.5 leading-relaxed">
-        <p><strong class="text-white">Titolare e contatti:</strong> VoceInterista è un progetto editoriale indipendente gestito da Agostino Tricella (contatto: <span class="text-yellow-400">atricella68@gmail.com</span>).</p>
-        <p><strong class="text-white">Cookie e tracciamento:</strong> il sito non utilizza cookie di profilazione né banner pubblicitari. Le visite vengono rilevate in forma aggregata e privacy-friendly tramite GoatCounter, senza cookie di tracciamento invasivi.</p>
-        <p><strong class="text-white">Dati tecnici e link esterni:</strong> l'erogazione tramite GitHub Pages comporta i normali log tecnici di connessione. Cliccando sui link a fonti esterne, social o fogli dati si esce dal sito e si applicano le relative informative di terze parti.</p>
+        <p id="modal-p1"><strong class="text-white">Titolare e contatti:</strong> VoceInterista è un progetto editoriale indipendente gestito da Agostino Tricella (contatto: <span class="text-yellow-400">atricella68@gmail.com</span>).</p>
+        <p id="modal-p2"><strong class="text-white">Cookie e tracciamento:</strong> il sito non utilizza cookie di profilazione né banner pubblicitari. Le visite vengono rilevate in forma aggregata e privacy-friendly tramite GoatCounter, senza cookie di tracciamento invasivi.</p>
+        <p id="modal-p3"><strong class="text-white">Dati tecnici e link esterni:</strong> l'erogazione tramite GitHub Pages comporta i normali log tecnici di connessione. Cliccando sui link a fonti esterne, social o fogli dati si esce dal sito e si applicano le relative informative di terze parti.</p>
       </div>
       <div class="pt-2 flex justify-end">
-        <button onclick="chiudiPrivacyModal()" class="bg-blue-700 hover:bg-blue-600 text-white text-xs font-semibold px-4 py-2 rounded-lg transition">
+        <button onclick="chiudiPrivacyModal()" id="modal-close-btn" class="bg-blue-700 hover:bg-blue-600 text-white text-xs font-semibold px-4 py-2 rounded-lg transition">
           Chiudi
         </button>
       </div>
@@ -338,8 +346,11 @@
     const urlPartite    = "https://docs.google.com/spreadsheets/d/e/2PACX-1vSn62RF4Iy-127UzyzGKApuvB8EjgE2O7k8zvv52EqHNfE-ph7FwbPb1xTQOBJEw_4bWo1zbOi0iDyx/pub?gid=1758756015&single=true&output=csv";
     const urlRisultati  = "https://docs.google.com/spreadsheets/d/e/2PACX-1vSn62RF4Iy-127UzyzGKApuvB8EjgE2O7k8zvv52EqHNfE-ph7FwbPb1xTQOBJEw_4bWo1zbOi0iDyx/pub?gid=896188335&single=true&output=csv";
 
+    let currentLang = 'it';
+    let currentEditorialeIndex = 0;
     let listaEditoriali = [];
     let notizieSalvate = [];
+    let ultimaClassifica = [];
     let risultatiStagionali = [];
 
     let prossimePartite = [
@@ -347,6 +358,237 @@
       { competizione: "Campionato", avversario: "Genoa", luogo: "San Siro", data: "28/11/2026", orario: "20:45" },
       { competizione: "Coppa Italia", avversario: "Genoa", luogo: "San Siro", data: "01/12/2026", orario: "21:00" }
     ];
+
+    const i18n = {
+      it: {
+        htmlLang: "it",
+        title: "VoceInterista | Ultime Notizie, Editoriale Quotidiano e Storia dell'Inter",
+        tagline: "100% Libero da pubblicità, da un interista per gli interisti",
+        navEditoriale: "Editoriale",
+        navNews: "Ultime Notizie",
+        navPartite: "Partite & Classifica",
+        navRisultati: "Risultati",
+        navStoria: "Archivio Storico",
+        avvisoPrefisso: "Stai leggendo un editoriale passato",
+        avvisoTorna: "Torna all'ultimo editoriale di oggi →",
+        etichettaOggi: "Il Punto Quotidiano",
+        etichettaArchivio: "Dall'Archivio",
+        shareLabel: "Condividi editoriale:",
+        copyLink: "Copia link",
+        copied: "Copiato!",
+        editorialAuthor: "A cura della Redazione VoceInterista",
+        editorialAdfree: "Spazio libero da pubblicità",
+        archiveTitle: "Archivio Editoriali Precedenti",
+        reRead: "Rileggi questo pezzo",
+        readOn: "Leggi l'articolo su",
+        newsTitle: "Ultime Notizie",
+        newsSubtitle: "Gli articoli e le notizie più rilevanti selezionati dalla redazione con link originale.",
+        fixturesTitle: "Prossimi Impegni Nerazzurri",
+        fixturesSubtitle: "Calendario gare, orari e competizioni in programma.",
+        noFixtures: "Nessuna partita in programma prossimamente.",
+        homeLabel: "Casa",
+        awayLabel: "Trasferta",
+        standingsTitle: "Classifica Serie A",
+        standingsSubtitle: "Aggiornata in tempo reale.",
+        thTeam: "Squadra",
+        thPts: "PT",
+        thMp: "G",
+        thW: "V",
+        thD: "N",
+        thL: "P",
+        thGd: "DR",
+        resultsTitle: "Risultati Stagionali",
+        resultsSubtitle: "Punteggi, dettagli e marcatori delle partite dell'Inter aggiornati dal foglio Google.",
+        noResultsArchive: "Nessun risultato inserito in archivio.",
+        scorersLabel: "Marcatori:",
+        noScorers: "Nessun marcatore",
+        scudettiHeading: "I 21 Scudetti",
+        scudettiSubtitle: "La cavalcata tricolore dal 1910 alla gloria di oggi.",
+        coachLabel: "Mister:",
+        historyHeading: "Momenti Leggendari",
+        historySubtitle: "Cerca un anno, una coppa o una leggenda nella storia nerazzurra.",
+        searchPlaceholder: "Cerca (es. 2010, Triplete)...",
+        noHistoryMatch: "Nessun evento corrisponde alla ricerca.",
+        wikiLink: "Approfondisci su Wikipedia",
+        footerMain: "VoceInterista — Spazio libero dedicato all'Inter. Nessun cookie di profilazione o banner pubblicitario.",
+        footerPrivacy: "Privacy & Cookie Info",
+        footerGoat: "Statistiche aggregate senza cookie (GoatCounter)",
+        modalTitle: "Privacy & Cookie — VoceInterista",
+        modalP1: '<strong class="text-white">Titolare e contatti:</strong> VoceInterista è un progetto editoriale indipendente gestito da Agostino Tricella (contatto: <span class="text-yellow-400">atricella68@gmail.com</span>).',
+        modalP2: '<strong class="text-white">Cookie e tracciamento:</strong> il sito non utilizza cookie di profilazione né banner pubblicitari. Le visite vengono rilevate in forma aggregata e privacy-friendly tramite GoatCounter, senza cookie di tracciamento invasivi.',
+        modalP3: '<strong class="text-white">Dati tecnici e link esterni:</strong> l\'erogazione tramite GitHub Pages comporta i normali log tecnici di connessione. Cliccando sui link a fonti esterne, social o fogli dati si esce dal sito e si applicano le relative informative di terze parti.',
+        modalClose: "Chiudi"
+      },
+      en: {
+        htmlLang: "en",
+        title: "VoceInterista | Latest Inter News, Daily Editorial & Club History",
+        tagline: "100% Ad-free independent space, from an Inter fan for Inter fans",
+        navEditoriale: "Editorial",
+        navNews: "Latest News",
+        navPartite: "Fixtures & Table",
+        navRisultati: "Results",
+        navStoria: "History Archive",
+        avvisoPrefisso: "You are reading a past editorial",
+        avvisoTorna: "Back to today's latest editorial →",
+        etichettaOggi: "Daily Take",
+        etichettaArchivio: "From the Archive",
+        shareLabel: "Share editorial:",
+        copyLink: "Copy link",
+        copied: "Copied!",
+        editorialAuthor: "By VoceInterista Editorial",
+        editorialAdfree: "Ad-free independent space",
+        archiveTitle: "Previous Editorials Archive",
+        reRead: "Read this piece again",
+        readOn: "Read article on",
+        newsTitle: "Latest News",
+        newsSubtitle: "Key Inter stories selected by the editorial desk with original source links.",
+        fixturesTitle: "Upcoming Inter Fixtures",
+        fixturesSubtitle: "Scheduled matches, kick-off times, and competitions.",
+        noFixtures: "No upcoming fixtures scheduled.",
+        homeLabel: "Home",
+        awayLabel: "Away",
+        standingsTitle: "Serie A Standings",
+        standingsSubtitle: "Updated live.",
+        thTeam: "Team",
+        thPts: "PTS",
+        thMp: "MP",
+        thW: "W",
+        thD: "D",
+        thL: "L",
+        thGd: "GD",
+        resultsTitle: "Season Results",
+        resultsSubtitle: "Scores, match details, and Inter goalscorers synced from Google Sheets.",
+        noResultsArchive: "No match results in the archive yet.",
+        scorersLabel: "Goalscorers:",
+        noScorers: "No goalscorers listed",
+        scudettiHeading: "The 21 Scudetti",
+        scudettiSubtitle: "The Nerazzurri title run from 1910 to today.",
+        coachLabel: "Coach:",
+        historyHeading: "Legendary Moments",
+        historySubtitle: "Search a year, trophy, or legend in Nerazzurri history.",
+        searchPlaceholder: "Search (e.g. 2010, Treble)...",
+        noHistoryMatch: "No historical events match your search.",
+        wikiLink: "Read more on Wikipedia",
+        footerMain: "VoceInterista — Independent space dedicated to Inter. No profiling cookies or ad banners.",
+        footerPrivacy: "Privacy & Cookie Info",
+        footerGoat: "Cookieless aggregate analytics (GoatCounter)",
+        modalTitle: "Privacy & Cookie — VoceInterista",
+        modalP1: '<strong class="text-white">Controller & contact:</strong> VoceInterista is an independent editorial project managed by Agostino Tricella (contact: <span class="text-yellow-400">atricella68@gmail.com</span>).',
+        modalP2: '<strong class="text-white">Cookies & analytics:</strong> this site uses no profiling cookies or ad banners. Visits are measured in aggregate, privacy-friendly mode via GoatCounter without intrusive tracking cookies.',
+        modalP3: '<strong class="text-white">Technical logs & external links:</strong> delivery via GitHub Pages involves standard connection logs. Clicking external news, social, or data sheet links takes you to third-party sites governed by their own policies.',
+        modalClose: "Close"
+      }
+    };
+
+    function traduciCompetizione(comp) {
+      if (currentLang !== 'en') return comp;
+      const c = String(comp || '').trim();
+      if (c.toLowerCase() === 'campionato') return 'Serie A';
+      return c;
+    }
+
+    function traduciNotaScudetto(nota) {
+      if (currentLang !== 'en' || !nota) return nota;
+      return nota
+        .replace('1a Stella', '1st Star')
+        .replace('2a Stella', '2nd Star')
+        .replace('Triplete', 'Treble')
+        .replace('Leggenda', 'Legend');
+    }
+
+    function applyLanguageUI() {
+      const t = i18n[currentLang] || i18n.it;
+      document.documentElement.lang = t.htmlLang;
+      document.title = t.title;
+
+      const setText = (id, val) => {
+        const el = document.getElementById(id);
+        if (el) el.textContent = val;
+      };
+      const setHtml = (id, val) => {
+        const el = document.getElementById(id);
+        if (el) el.innerHTML = val;
+      };
+
+      setText('header-tagline', t.tagline);
+      setText('nav-txt-editoriale', t.navEditoriale);
+      setText('nav-txt-news', t.navNews);
+      setText('nav-txt-partite', t.navPartite);
+      setText('nav-txt-risultati', t.navRisultati);
+      setText('nav-txt-storia', t.navStoria);
+
+      setText('avviso-archivio-prefisso', t.avvisoPrefisso);
+      setText('avviso-archivio-torna', t.avvisoTorna);
+      setText('share-label', t.shareLabel);
+      setText('btn-copia-txt', t.copyLink);
+      setText('editorial-author', t.editorialAuthor);
+      setText('editorial-adfree', t.editorialAdfree);
+      setText('archive-title', t.archiveTitle);
+
+      setText('news-title', t.newsTitle);
+      setText('news-subtitle', t.newsSubtitle);
+
+      setText('fixtures-title', t.fixturesTitle);
+      setText('fixtures-subtitle', t.fixturesSubtitle);
+      setText('standings-title', t.standingsTitle);
+      setText('standings-subtitle', t.standingsSubtitle);
+      setText('th-team', t.thTeam);
+      setText('th-pts', t.thPts);
+      setText('th-mp', t.thMp);
+      setText('th-w', t.thW);
+      setText('th-d', t.thD);
+      setText('th-l', t.thL);
+      setText('th-gd', t.thGd);
+
+      setText('results-title', t.resultsTitle);
+      setText('results-subtitle', t.resultsSubtitle);
+
+      setHtml('scudetti-heading', `<i class="fa-solid fa-star text-yellow-500"></i> ${t.scudettiHeading} <i class="fa-solid fa-star text-yellow-500"></i>`);
+      setText('scudetti-subtitle', t.scudettiSubtitle);
+      setText('history-heading', t.historyHeading);
+      setText('history-subtitle', t.historySubtitle);
+      const searchInput = document.getElementById('historySearch');
+      if (searchInput) searchInput.placeholder = t.searchPlaceholder;
+      setText('no-results', t.noHistoryMatch);
+
+      setText('footer-main', t.footerMain);
+      setText('footer-privacy-btn', t.footerPrivacy);
+      setText('footer-goatcounter', t.footerGoat);
+
+      setText('modal-privacy-title', t.modalTitle);
+      setHtml('modal-p1', t.modalP1);
+      setHtml('modal-p2', t.modalP2);
+      setHtml('modal-p3', t.modalP3);
+      setText('modal-close-btn', t.modalClose);
+
+      const btnIt = document.getElementById('lang-btn-it');
+      const btnEn = document.getElementById('lang-btn-en');
+      if (btnIt && btnEn) {
+        if (currentLang === 'en') {
+          btnEn.className = "px-2.5 py-1.5 rounded-lg transition bg-yellow-500 text-slate-950";
+          btnIt.className = "px-2.5 py-1.5 rounded-lg transition text-slate-300 hover:text-white";
+        } else {
+          btnIt.className = "px-2.5 py-1.5 rounded-lg transition bg-yellow-500 text-slate-950";
+          btnEn.className = "px-2.5 py-1.5 rounded-lg transition text-slate-300 hover:text-white";
+        }
+      }
+    }
+
+    function setLanguage(lang) {
+      currentLang = (lang === 'en') ? 'en' : 'it';
+      try { localStorage.setItem('sn_lang', currentLang); } catch (e) {}
+      applyLanguageUI();
+      if (listaEditoriali.length > 0) {
+        mostraEditoriale(currentEditorialeIndex);
+        renderArchivioEditoriali();
+      }
+      if (notizieSalvate.length > 0) renderNotizie(notizieSalvate);
+      renderPartite();
+      if (ultimaClassifica.length > 0) renderTabellaClassifica(ultimaClassifica);
+      if (risultatiStagionali.length > 0) renderRisultati();
+      renderScudetti();
+      filtraStoria();
+    }
 
     function apriPrivacyModal() {
       const m = document.getElementById('privacy-modal');
@@ -417,27 +659,28 @@
     }
 
     function getShareText() {
-      const ed = listaEditoriali[0] || {};
+      const ed = listaEditoriali[currentEditorialeIndex] || listaEditoriali[0] || {};
       const titolo = ed.titolo || "Editoriale su VoceInterista";
-      return encodeURIComponent('"' + titolo + '" - Leggi l\'editoriale su VoceInterista: ' + window.location.href);
+      return encodeURIComponent('"' + titolo + '" - VoceInterista: ' + window.location.href);
     }
 
     function condividiWhatsApp() { window.open('https://api.whatsapp.com/send?text=' + getShareText(), '_blank'); }
 
     function condividiTelegram() {
-      const ed = listaEditoriali[0] || {};
+      const ed = listaEditoriali[currentEditorialeIndex] || listaEditoriali[0] || {};
       const titolo = encodeURIComponent(ed.titolo || "VoceInterista");
       const url = encodeURIComponent(window.location.href);
       window.open('https://t.me/share/url?url=' + url + '&text=' + titolo, '_blank');
     }
 
     function copiaLink() {
+      const t = i18n[currentLang] || i18n.it;
       if (navigator.clipboard) {
         navigator.clipboard.writeText(window.location.href).then(() => {
           const txt = document.getElementById('btn-copia-txt');
           if (txt) {
-            txt.textContent = "Copiato!";
-            setTimeout(() => { txt.textContent = "Copia link"; }, 2000);
+            txt.textContent = t.copied;
+            setTimeout(() => { txt.textContent = t.copyLink; }, 2000);
           }
         });
       }
@@ -445,6 +688,8 @@
 
     function mostraEditoriale(indice) {
       if (!listaEditoriali || !listaEditoriali[indice]) return;
+      currentEditorialeIndex = indice;
+      const t = i18n[currentLang] || i18n.it;
       const ed = listaEditoriali[indice];
       const titoloEl = document.getElementById('editoriale-titolo');
       const p1El = document.getElementById('editoriale-p1');
@@ -458,12 +703,12 @@
       const etichetta = document.getElementById('etichetta-editoriale');
       if (indice === 0) {
         if (avviso) avviso.classList.add('hidden');
-        if (etichetta) etichetta.textContent = "Il Punto Quotidiano";
+        if (etichetta) etichetta.textContent = t.etichettaOggi;
       } else {
         if (avviso) avviso.classList.remove('hidden');
         const avvisoData = document.getElementById('avviso-archivio-data');
         if (avvisoData) avvisoData.textContent = ed.data || '';
-        if (etichetta) etichetta.textContent = "Dall'Archivio";
+        if (etichetta) etichetta.textContent = t.etichettaArchivio;
         window.scrollTo({ top: 0, behavior: 'smooth' });
       }
     }
@@ -472,6 +717,7 @@
       const grid = document.getElementById('archivio-editoriali-grid');
       const container = document.getElementById('sezione-archivio-editoriali');
       if (!grid || !container) return;
+      const t = i18n[currentLang] || i18n.it;
       grid.innerHTML = '';
       if (listaEditoriali.length <= 1) {
         container.classList.add('hidden');
@@ -488,14 +734,14 @@
           <div>
             <div class="flex items-center justify-between text-xs mb-2">
               <span class="text-yellow-400 font-semibold"><i class="fa-regular fa-calendar mr-1"></i> ${ed.data}</span>
-              <span class="text-slate-500 text-[11px] group-hover:text-yellow-400 transition">Leggi &rarr;</span>
+              <span class="text-slate-500 text-[11px] group-hover:text-yellow-400 transition">&rarr;</span>
             </div>
             <h4 class="font-bold text-white text-base leading-snug group-hover:text-yellow-400 transition mb-2">${ed.titolo}</h4>
             <p class="text-xs text-slate-400 line-clamp-2 leading-relaxed">${ed.p1}</p>
           </div>
           <div class="mt-4 pt-3 border-t border-slate-800/60">
             <span class="text-xs font-semibold text-blue-400 group-hover:text-yellow-400 transition inline-flex items-center">
-              Rileggi questo pezzo <i class="fa-solid fa-arrow-up-right-from-square ml-1.5 text-[10px]"></i>
+              ${t.reRead} <i class="fa-solid fa-arrow-up-right-from-square ml-1.5 text-[10px]"></i>
             </span>
           </div>
         `;
@@ -507,6 +753,7 @@
       const gridNews = document.getElementById('news-grid');
       const loaderNews = document.getElementById('loader-news');
       if (!gridNews) return;
+      const t = i18n[currentLang] || i18n.it;
       gridNews.innerHTML = '';
       if (notizie && notizie.length > 0) {
         notizie.forEach(r => {
@@ -523,7 +770,7 @@
             </div>
             <div class="pt-3 border-t border-slate-800/60">
               <a href="${r.link}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center text-xs font-semibold text-blue-400 group-hover:text-yellow-400 transition w-full">
-                Leggi l'articolo su ${r.fonte} <i class="fa-solid fa-arrow-up-right-from-square ml-auto text-[10px]"></i>
+                ${t.readOn} ${r.fonte} <i class="fa-solid fa-arrow-up-right-from-square ml-auto text-[10px]"></i>
               </a>
             </div>
           `;
@@ -550,12 +797,13 @@
 
     function isMatchCasa(luogo) {
       const t = (luogo || '').toLowerCase();
-      return t.includes('casa') || t.includes('san siro') || t.includes('meazza') || t.includes('milano');
+      return t.includes('casa') || t.includes('home') || t.includes('san siro') || t.includes('meazza') || t.includes('milano');
     }
 
     function renderPartite() {
       const partiteContainer = document.getElementById('partite-grid');
       if (!partiteContainer) return;
+      const t = i18n[currentLang] || i18n.it;
       partiteContainer.innerHTML = '';
 
       const oggi = new Date();
@@ -572,26 +820,28 @@
       if (filtrate.length === 0) {
         partiteContainer.innerHTML = `
           <div class="col-span-3 text-center text-slate-500 py-8">
-            <i class="fa-solid fa-info-circle mr-2"></i> Nessuna partita in programma prossimamente.
+            <i class="fa-solid fa-info-circle mr-2"></i> ${t.noFixtures}
           </div>
         `;
         return;
       }
 
       filtrate.forEach(p => {
-        const isUcl = (p.competizione || '').toLowerCase().includes('champions');
+        const compLabel = traduciCompetizione(p.competizione);
+        const isUcl = compLabel.toLowerCase().includes('champions');
         const badgeStyle = isUcl ? 'bg-yellow-500/20 text-yellow-400 border-yellow-500/30' : 'bg-blue-600/20 text-blue-400 border-blue-500/30';
         const casa = isMatchCasa(p.luogo);
         const squadraCasa = casa ? 'INTER' : p.avversario;
         const squadraTrasferta = casa ? p.avversario : 'INTER';
         const stileCasa = casa ? 'text-white font-extrabold' : 'text-slate-300 font-bold';
         const stileTrasferta = casa ? 'text-slate-300 font-bold' : 'text-white font-extrabold';
+        const luogoLabel = p.luogo || (casa ? 'San Siro' : t.awayLabel);
 
         const card = document.createElement('div');
         card.className = "bg-inter-card border border-blue-900/40 rounded-xl p-5 hover:border-yellow-500/50 transition shadow relative overflow-hidden";
         card.innerHTML = `
           <div class="flex items-center justify-between mb-3">
-            <span class="text-xs border px-2 py-0.5 rounded font-semibold ${badgeStyle}">${p.competizione}</span>
+            <span class="text-xs border px-2 py-0.5 rounded font-semibold ${badgeStyle}">${compLabel}</span>
             <span class="text-xs text-slate-400"><i class="fa-regular fa-clock mr-1"></i>${p.orario}</span>
           </div>
           <div class="flex items-center justify-between my-4">
@@ -601,7 +851,7 @@
           </div>
           <div class="pt-3 border-t border-slate-800/60 flex items-center justify-between text-xs text-slate-400">
             <span><i class="fa-regular fa-calendar mr-1"></i>${p.data}</span>
-            <span><i class="fa-solid fa-location-dot mr-1 text-slate-500"></i>${p.luogo || (casa ? 'San Siro' : 'Trasferta')}</span>
+            <span><i class="fa-solid fa-location-dot mr-1 text-slate-500"></i>${luogoLabel}</span>
           </div>
         `;
         partiteContainer.appendChild(card);
@@ -612,6 +862,7 @@
       const risultatiContainer = document.getElementById('risultati-grid');
       const loader = document.getElementById('loader-risultati');
       if (!risultatiContainer) return;
+      const t = i18n[currentLang] || i18n.it;
       risultatiContainer.innerHTML = '';
 
       const ordinati = [...risultatiStagionali].sort((a, b) => {
@@ -626,7 +877,7 @@
       if (ordinati.length === 0) {
         risultatiContainer.innerHTML = `
           <div class="col-span-3 text-center text-slate-500 py-8">
-            <i class="fa-solid fa-info-circle mr-2"></i> Nessun risultato inserito in archivio.
+            <i class="fa-solid fa-info-circle mr-2"></i> ${t.noResultsArchive}
           </div>
         `;
         if (loader) loader.classList.add('hidden');
@@ -650,29 +901,32 @@
         if (!isNaN(golInter) && !isNaN(golAvv)) {
           if (golInter > golAvv) {
             esitoColor = "border-emerald-500/40 shadow-[0_0_12px_rgba(16,185,129,0.1)]";
-            badgeEsito = "V";
+            badgeEsito = currentLang === 'en' ? "W" : "V";
             badgeColor = "bg-emerald-600 text-white";
           } else if (golInter < golAvv) {
             esitoColor = "border-rose-500/40";
-            badgeEsito = "P";
+            badgeEsito = currentLang === 'en' ? "L" : "P";
             badgeColor = "bg-rose-600 text-white";
+          } else {
+            badgeEsito = currentLang === 'en' ? "D" : "N";
           }
         }
 
-        const isUcl = (r.competizione || '').toLowerCase().includes('champions');
+        const compLabel = traduciCompetizione(r.competizione);
+        const isUcl = compLabel.toLowerCase().includes('champions');
         const badgeStyle = isUcl ? 'bg-yellow-500/20 text-yellow-400 border-yellow-500/30' : 'bg-blue-600/20 text-blue-400 border-blue-500/30';
 
         const card = document.createElement('div');
         card.className = `bg-inter-card border ${esitoColor} rounded-xl p-5 hover:border-yellow-500/50 transition shadow relative overflow-hidden`;
         card.innerHTML = `
           <div class="flex items-center justify-between mb-3">
-            <span class="text-xs border px-2 py-0.5 rounded font-semibold ${badgeStyle}">${r.competizione}</span>
+            <span class="text-xs border px-2 py-0.5 rounded font-semibold ${badgeStyle}">${compLabel}</span>
             <span class="text-xs text-slate-400"><i class="fa-regular fa-calendar mr-1"></i>${r.data}</span>
           </div>
           <div class="flex items-center justify-between my-3 gap-2">
             <div class="flex flex-col">
               <span class="text-base font-bold text-white">${casa ? 'INTER' : r.avversario}</span>
-              <span class="text-xs text-slate-400">${casa ? 'Casa' : 'Trasferta'}</span>
+              <span class="text-xs text-slate-400">${casa ? t.homeLabel : t.awayLabel}</span>
             </div>
             <div class="flex items-center gap-2 shrink-0">
               <span class="text-xl font-black text-white px-3 py-1 bg-slate-900 rounded-lg">${r.risultato}</span>
@@ -680,12 +934,12 @@
             </div>
             <div class="flex flex-col text-right">
               <span class="text-base font-bold text-white">${casa ? r.avversario : 'INTER'}</span>
-              <span class="text-xs text-slate-400">${casa ? 'Trasferta' : 'Casa'}</span>
+              <span class="text-xs text-slate-400">${casa ? t.awayLabel : t.homeLabel}</span>
             </div>
           </div>
           <div class="pt-3 border-t border-slate-800/60 mt-4 text-xs">
-            <span class="text-slate-500 block mb-1 font-semibold"><i class="fa-solid fa-futbol mr-1 text-yellow-500"></i> Marcatori:</span>
-            <span class="text-slate-300 italic block leading-relaxed">${r.marcatori || 'Nessun marcatore'}</span>
+            <span class="text-slate-500 block mb-1 font-semibold"><i class="fa-solid fa-futbol mr-1 text-yellow-500"></i> ${t.scorersLabel}</span>
+            <span class="text-slate-300 italic block leading-relaxed">${r.marcatori || t.noScorers}</span>
           </div>
         `;
         risultatiContainer.appendChild(card);
@@ -696,6 +950,7 @@
     }
 
     function renderTabellaClassifica(dati) {
+      ultimaClassifica = dati;
       const classificaBody = document.getElementById('classifica-body');
       const loader = document.getElementById('loader-classifica');
       const tabella = document.getElementById('classifica-tabella');
@@ -979,13 +1234,15 @@
     function renderScudetti() {
       const container = document.getElementById('scudetti-grid');
       if (!container) return;
+      const t = i18n[currentLang] || i18n.it;
       container.innerHTML = '';
       scudettiData.forEach(s => {
         let badge = '';
         let borderClass = 'border-blue-900/40 hover:border-blue-500/50';
         
         if (s.nota) {
-          badge = `<span class="absolute -top-2 -right-2 bg-yellow-500 text-slate-900 text-[9px] font-black px-1.5 py-0.5 rounded shadow-lg border border-yellow-300 z-10 uppercase tracking-tight">${s.nota}</span>`;
+          const notaTesto = traduciNotaScudetto(s.nota);
+          badge = `<span class="absolute -top-2 -right-2 bg-yellow-500 text-slate-900 text-[9px] font-black px-1.5 py-0.5 rounded shadow-lg border border-yellow-300 z-10 uppercase tracking-tight">${notaTesto}</span>`;
           if (s.nota.includes('Stella') || s.nota.includes('Triplete') || s.nota.includes('Leggenda')) {
             borderClass = 'border-yellow-500/50 shadow-[0_0_12px_rgba(234,179,8,0.15)]';
           }
@@ -1005,7 +1262,7 @@
             <h4 class="font-black text-white text-base tracking-widest mb-1 z-10">${s.anno}</h4>
             <div class="w-6 h-[2px] bg-yellow-500/60 mb-1.5 z-10"></div>
             
-            <p class="text-[10px] text-slate-300 mb-0.5 z-10 w-full truncate"><span class="text-slate-500">Mister:</span> ${s.mister}</p>
+            <p class="text-[10px] text-slate-300 mb-0.5 z-10 w-full truncate"><span class="text-slate-500">${t.coachLabel}</span> ${s.mister}</p>
             <p class="text-[10px] text-yellow-400 font-semibold z-10 w-full truncate"><i class="fa-solid fa-futbol text-[9px] mr-1"></i>${s.bomber}</p>
           </div>
         `;
@@ -1016,17 +1273,63 @@
     // MOMENTI LEGGENDARI
     // -------------------------------------------------------------
     const datiStorici = [
-      { anno: "1908", titolo: "La Fondazione: Fratelli del Mondo", categoria: "Origini", dettagli: "9 marzo 1908: presso il Ristorante Orologio di Milano viene fondato il Football Club Internazionale da 44 soci dissidenti del Milan.", link: "https://it.wikipedia.org/wiki/Storia_del_Football_Club_Internazionale_Milano" },
-      { anno: "1964 - 1965", titolo: "La Grande Inter di Helenio Herrera", categoria: "Era Herrera", dettagli: "Due Coppe dei Campioni e due Coppe Intercontinentali consecutive guidate dal 'Mago', con campioni come Mazzola, Facchetti, Picchi e Suarez.", link: "https://it.wikipedia.org/wiki/Grande_Inter" },
-      { anno: "1998", titolo: "La Coppa UEFA a Parigi", categoria: "Europa", dettagli: "Trionfo 3-0 contro la Lazio al Parco dei Principi con i gol di Zamorano, Zanetti e la finta celebre di Ronaldo il Fenomeno.", link: "https://it.wikipedia.org/wiki/Finale_della_Coppa_UEFA_1997-1998" },
-      { anno: "2010", titolo: "Il Triplete Leggendario", categoria: "Trionfo", dettagli: "Scudetto, Coppa Italia e Champions League conquistata a Madrid contro il Bayern Monaco con la doppietta memorabile di Diego Milito.", link: "https://it.wikipedia.org/wiki/Football_Club_Internazionale_Milano_2009-2010" },
-      { anno: "2024", titolo: "La Seconda Stella", categoria: "Scudetto", dettagli: "Il ventesimo scudetto nerazzurro conquistato aritmeticamente nel derby di Milano del 22 aprile 2024.", link: "https://it.wikipedia.org/wiki/Football_Club_Internazionale_Milano_2023-2024" }
+      {
+        anno: "1908",
+        titolo: "La Fondazione: Fratelli del Mondo",
+        categoria: "Origini",
+        dettagli: "9 marzo 1908: presso il Ristorante Orologio di Milano viene fondato il Football Club Internazionale da 44 soci dissidenti del Milan.",
+        titoloEn: "The Foundation: Brothers of the World",
+        categoriaEn: "Origins",
+        dettagliEn: "March 9, 1908: Football Club Internazionale is founded at the Orologio Restaurant in Milan by 44 founding members breaking away from Milan.",
+        link: "https://en.wikipedia.org/wiki/History_of_Inter_Milan"
+      },
+      {
+        anno: "1964 - 1965",
+        titolo: "La Grande Inter di Helenio Herrera",
+        categoria: "Era Herrera",
+        dettagli: "Due Coppe dei Campioni e due Coppe Intercontinentali consecutive guidate dal 'Mago', con campioni come Mazzola, Facchetti, Picchi e Suarez.",
+        titoloEn: "Helenio Herrera's Grande Inter",
+        categoriaEn: "Herrera Era",
+        dettagliEn: "Back-to-back European Cups and Intercontinental Cups coached by 'Il Mago', featuring icons like Mazzola, Facchetti, Picchi, and Suárez.",
+        link: "https://en.wikipedia.org/wiki/Grande_Inter"
+      },
+      {
+        anno: "1998",
+        titolo: "La Coppa UEFA a Parigi",
+        categoria: "Europa",
+        dettagli: "Trionfo 3-0 contro la Lazio al Parco dei Principi con i gol di Zamorano, Zanetti e la finta celebre di Ronaldo il Fenomeno.",
+        titoloEn: "UEFA Cup Triumph in Paris",
+        categoriaEn: "Europe",
+        dettagliEn: "A 3-0 win over Lazio at the Parc des Princes with goals from Zamorano, Zanetti, and Ronaldo's unforgettable stepover.",
+        link: "https://en.wikipedia.org/wiki/1998_UEFA_Cup_final"
+      },
+      {
+        anno: "2010",
+        titolo: "Il Triplete Leggendario",
+        categoria: "Trionfo",
+        dettagli: "Scudetto, Coppa Italia e Champions League conquistata a Madrid contro il Bayern Monaco con la doppietta memorabile di Diego Milito.",
+        titoloEn: "The Historic Treble",
+        categoriaEn: "Triumph",
+        dettagliEn: "Serie A, Coppa Italia, and UEFA Champions League won in Madrid against Bayern Munich with Diego Milito's memorable brace.",
+        link: "https://en.wikipedia.org/wiki/2009%E2%80%9310_Inter_Milan_season"
+      },
+      {
+        anno: "2024",
+        titolo: "La Seconda Stella",
+        categoria: "Scudetto",
+        dettagli: "Il ventesimo scudetto nerazzurro conquistato aritmeticamente nel derby di Milano del 22 aprile 2024.",
+        titoloEn: "The Second Star",
+        categoriaEn: "Scudetto",
+        dettagliEn: "Inter's 20th league title clinched mathematically in the Milan derby on April 22, 2024.",
+        link: "https://en.wikipedia.org/wiki/2023%E2%80%9324_Inter_Milan_season"
+      }
     ];
 
     function renderHistory(items) {
       const container = document.getElementById('history-container');
       const noResults = document.getElementById('no-results');
       if (!container) return;
+      const t = i18n[currentLang] || i18n.it;
       container.innerHTML = '';
       if (items.length === 0) { 
         if (noResults) noResults.classList.remove('hidden'); 
@@ -1034,19 +1337,24 @@
       }
       if (noResults) noResults.classList.add('hidden');
       items.forEach(item => {
+        const isEn = currentLang === 'en';
+        const titolo = isEn ? (item.titoloEn || item.titolo) : item.titolo;
+        const categoria = isEn ? (item.categoriaEn || item.categoria) : item.categoria;
+        const dettagli = isEn ? (item.dettagliEn || item.dettagli) : item.dettagli;
+
         container.innerHTML += `
           <div class="bg-inter-card border border-blue-900/40 rounded-xl p-5 hover:border-yellow-500/50 transition flex flex-col justify-between">
             <div>
               <div class="flex justify-between items-baseline mb-2">
                 <span class="text-xs font-bold text-yellow-500 tracking-wider">${item.anno}</span>
-                <span class="text-xs bg-slate-800 text-slate-300 px-2 py-0.5 rounded border border-slate-700">${item.categoria}</span>
+                <span class="text-xs bg-slate-800 text-slate-300 px-2 py-0.5 rounded border border-slate-700">${categoria}</span>
               </div>
-              <h3 class="text-lg font-bold text-white mb-2">${item.titolo}</h3>
-              <p class="text-sm text-slate-400 leading-relaxed">${item.dettagli}</p>
+              <h3 class="text-lg font-bold text-white mb-2">${titolo}</h3>
+              <p class="text-sm text-slate-400 leading-relaxed">${dettagli}</p>
             </div>
             <div class="mt-4 pt-3 border-t border-slate-800/60">
               <a href="${item.link}" target="_blank" rel="noopener noreferrer" class="text-blue-400 hover:text-yellow-400 text-xs font-semibold inline-flex items-center">
-                Approfondisci su Wikipedia <i class="fa-solid fa-arrow-up-right-from-square ml-1.5 text-[10px]"></i>
+                ${t.wikiLink} <i class="fa-solid fa-arrow-up-right-from-square ml-1.5 text-[10px]"></i>
               </a>
             </div>
           </div>
@@ -1055,11 +1363,17 @@
     }
 
     function filtraStoria() {
-      const q = document.getElementById('historySearch').value.toLowerCase();
+      const q = (document.getElementById('historySearch')?.value || '').toLowerCase();
       renderHistory(datiStorici.filter(i => Object.values(i).join(' ').toLowerCase().includes(q)));
     }
 
     // Avvio sequenza
+    try {
+      const savedLang = localStorage.getItem('sn_lang');
+      if (savedLang === 'en' || savedLang === 'it') currentLang = savedLang;
+    } catch (e) {}
+
+    applyLanguageUI();
     renderScudetti();
     renderPartite();
     renderHistory(datiStorici);
@@ -1068,7 +1382,6 @@
   </script>
 </body>
 </html>
-
 
 
 
