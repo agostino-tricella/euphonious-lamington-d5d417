@@ -511,6 +511,11 @@
       return (h >>> 0).toString(36);
     }
 
+    function èErroreTraduttore(txt) {
+      const s = String(txt || '').toLowerCase();
+      return s.includes('mymemory warning') || s.includes('query length limit') || s.includes('invalid language pair');
+    }
+
     async function traduciTestoInInglese(testo) {
       const pulito = String(testo || '').trim();
       if (!pulito) return '';
@@ -520,13 +525,12 @@
 
       try {
         const cached = localStorage.getItem('sn_tr_en_' + key);
-        if (cached) {
+        if (cached && !èErroreTraduttore(cached)) {
           traduzioniCache[key] = cached;
           return cached;
         }
       } catch (e) {}
 
-      // MyMemory accetta porzioni fino a ~500 caratteri per richiesta
       const maxLen = 450;
       const pezzi = [];
       let resto = pulito;
@@ -545,19 +549,31 @@
       const tradotti = [];
       for (const pezzo of pezzi) {
         if (!pezzo) continue;
-        const url = `https://api.mymemory.translated.net/get?q=${encodeURIComponent(pezzo)}&langpair=it|en`;
-        const resp = await fetch(url);
-        if (!resp.ok) throw new Error('HTTP ' + resp.status);
-        const data = await resp.json();
-        const out = data && data.responseData && data.responseData.translatedText
-          ? String(data.responseData.translatedText).trim()
-          : pezzo;
-        tradotti.push(out);
+        try {
+          const controller = new AbortController();
+          const timer = setTimeout(() => controller.abort(), 4500);
+          const url = `https://api.mymemory.translated.net/get?q=${encodeURIComponent(pezzo)}&langpair=it|en`;
+          const resp = await fetch(url, { signal: controller.signal });
+          clearTimeout(timer);
+          if (!resp.ok) {
+            tradotti.push(pezzo);
+            continue;
+          }
+          const data = await resp.json();
+          const out = data && data.responseData && data.responseData.translatedText
+            ? String(data.responseData.translatedText).trim()
+            : pezzo;
+          tradotti.push(èErroreTraduttore(out) ? pezzo : out);
+        } catch (err) {
+          tradotti.push(pezzo);
+        }
       }
 
       const risultato = tradotti.join(' ').trim() || pulito;
-      traduzioniCache[key] = risultato;
-      try { localStorage.setItem('sn_tr_en_' + key, risultato); } catch (e) {}
+      if (!èErroreTraduttore(risultato)) {
+        traduzioniCache[key] = risultato;
+        try { localStorage.setItem('sn_tr_en_' + key, risultato); } catch (e) {}
+      }
       return risultato;
     }
 
@@ -816,7 +832,7 @@
       }
     }
 
-    async function renderArchivioEditoriali() {
+    function renderArchivioEditoriali() {
       const grid = document.getElementById('archivio-editoriali-grid');
       const container = document.getElementById('sezione-archivio-editoriali');
       if (!grid || !container) return;
@@ -828,31 +844,25 @@
       }
       container.classList.remove('hidden');
 
-      const items = [];
-      for (let i = 1; i < listaEditoriali.length; i++) {
-        const base = listaEditoriali[i];
-        if (currentLang === 'en') {
-          const titoloEn = await traduciTestoInInglese(base.titolo || '');
-          const p1En = await traduciTestoInInglese(base.p1 || '');
-          items.push({ index: i, data: base.data, titolo: titoloEn || base.titolo, p1: p1En || base.p1 });
-        } else {
-          items.push({ index: i, data: base.data, titolo: base.titolo, p1: base.p1 });
-        }
-      }
+      const langSnapshot = currentLang;
 
-      items.forEach(ed => {
+      for (let i = 1; i < listaEditoriali.length; i++) {
+        const ed = listaEditoriali[i];
         const card = document.createElement('div');
         card.className = "bg-inter-card border border-blue-900/40 rounded-xl p-5 flex flex-col justify-between hover:border-yellow-500/50 transition cursor-pointer group";
-        card.onclick = () => mostraEditoriale(ed.index);
-        
+        card.onclick = () => mostraEditoriale(i);
+
+        const titoloId = `arch-titolo-${i}`;
+        const p1Id = `arch-p1-${i}`;
+
         card.innerHTML = `
           <div>
             <div class="flex items-center justify-between text-xs mb-2">
               <span class="text-yellow-400 font-semibold"><i class="fa-regular fa-calendar mr-1"></i> ${ed.data}</span>
               <span class="text-slate-500 text-[11px] group-hover:text-yellow-400 transition">&rarr;</span>
             </div>
-            <h4 class="font-bold text-white text-base leading-snug group-hover:text-yellow-400 transition mb-2">${ed.titolo}</h4>
-            <p class="text-xs text-slate-400 line-clamp-2 leading-relaxed">${ed.p1}</p>
+            <h4 id="${titoloId}" class="font-bold text-white text-base leading-snug group-hover:text-yellow-400 transition mb-2">${ed.titolo}</h4>
+            <p id="${p1Id}" class="text-xs text-slate-400 line-clamp-2 leading-relaxed">${ed.p1}</p>
           </div>
           <div class="mt-4 pt-3 border-t border-slate-800/60">
             <span class="text-xs font-semibold text-blue-400 group-hover:text-yellow-400 transition inline-flex items-center">
@@ -861,7 +871,19 @@
           </div>
         `;
         grid.appendChild(card);
-      });
+
+        if (langSnapshot === 'en') {
+          traduciTestoInInglese(ed.titolo || '').then(titoloEn => {
+            const el = document.getElementById(titoloId);
+            if (el && currentLang === 'en' && titoloEn) el.textContent = titoloEn;
+          }).catch(() => {});
+
+          traduciTestoInInglese(ed.p1 || '').then(p1En => {
+            const el = document.getElementById(p1Id);
+            if (el && currentLang === 'en' && p1En) el.textContent = p1En;
+          }).catch(() => {});
+        }
+      }
     }
 
     function renderNotizie(notizie) {
