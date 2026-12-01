@@ -405,35 +405,13 @@
   <footer class="bg-slate-950 border-t border-slate-900 py-6 text-center text-xs text-slate-500 space-y-2">
     <p id="footer-main">VoceInterista — Spazio libero dedicato all'Inter. Nessun cookie di profilazione o banner pubblicitario.</p>
     <p>
-      <button onclick="apriPrivacyModal()" id="footer-privacy-btn" class="underline hover:text-slate-300 transition">
+      <a href="privacy.html" id="footer-privacy-link" class="underline hover:text-slate-300 transition">
         Privacy &amp; Cookie Info
-      </button>
+      </a>
       <span class="mx-2">&middot;</span>
       <span id="footer-goatcounter">Statistiche aggregate senza cookie (GoatCounter)</span>
     </p>
   </footer>
-
-  <!-- Modale Informativa Breve -->
-  <div id="privacy-modal" class="fixed inset-0 bg-black/75 hidden items-center justify-center p-4 z-50" role="dialog" aria-modal="true" aria-labelledby="modal-privacy-title">
-    <div class="bg-inter-card border border-blue-900/60 rounded-2xl max-w-lg w-full p-6 text-left shadow-2xl space-y-4">
-      <div class="flex items-center justify-between border-b border-slate-800 pb-3">
-        <h3 id="modal-privacy-title" class="text-base font-bold text-white">Privacy &amp; Cookie — VoceInterista</h3>
-        <button onclick="chiudiPrivacyModal()" id="modal-x-btn" class="text-slate-400 hover:text-white text-sm" aria-label="Chiudi">
-          <i class="fa-solid fa-xmark"></i>
-        </button>
-      </div>
-      <div class="text-xs text-slate-300 space-y-2.5 leading-relaxed">
-        <p id="modal-p1"></p>
-        <p id="modal-p2"></p>
-        <p id="modal-p3"></p>
-      </div>
-      <div class="pt-2 flex justify-end">
-        <button onclick="chiudiPrivacyModal()" id="modal-close-btn" class="bg-blue-700 hover:bg-blue-600 text-white text-xs font-semibold px-4 py-2 rounded-lg transition">
-          Chiudi
-        </button>
-      </div>
-    </div>
-  </div>
 
   <script>
     // =========================================================================
@@ -519,12 +497,7 @@
         wikiLink: "Approfondisci su Wikipedia",
         footerMain: "VoceInterista — Spazio libero dedicato all'Inter. Nessun cookie di profilazione o banner pubblicitario.",
         footerPrivacy: "Privacy & Cookie Info",
-        footerGoat: "Statistiche aggregate senza cookie (GoatCounter)",
-        modalTitle: "Privacy & Cookie — VoceInterista",
-        modalP1: '<strong class="text-white">Titolare e contatti:</strong> VoceInterista è un progetto editoriale indipendente gestito da Agostino Tricella (contatto: <span class="text-yellow-400">atricella68@gmail.com</span>).',
-        modalP2: '<strong class="text-white">Cookie e tracciamento:</strong> il sito non utilizza cookie di profilazione né banner pubblicitari. Le visite vengono rilevate in forma aggregata tramite GoatCounter, mentre le traduzioni dell\'editoriale (se richieste in EN) transitano da MyMemory e i dati del sito da GitHub Pages e Google Sheets.',
-        modalP3: '<strong class="text-white">Dati tecnici e link esterni:</strong> l\'erogazione tramite GitHub Pages e le risorse esterne (CDN, fogli Google, link a testate e social) comportano normali connessioni di rete e relative informative di terze parti.',
-        modalClose: "Chiudi"
+        footerGoat: "Statistiche aggregate senza cookie (GoatCounter)"
       },
       en: {
         htmlLang: "en",
@@ -588,12 +561,7 @@
         wikiLink: "Read more on Wikipedia",
         footerMain: "VoceInterista — Independent space dedicated to Inter. No profiling cookies or ad banners.",
         footerPrivacy: "Privacy & Cookie Info",
-        footerGoat: "Cookieless aggregate analytics (GoatCounter)",
-        modalTitle: "Privacy & Cookie — VoceInterista",
-        modalP1: '<strong class="text-white">Controller & contact:</strong> VoceInterista is an independent editorial project managed by Agostino Tricella (contact: <span class="text-yellow-400">atricella68@gmail.com</span>).',
-        modalP2: '<strong class="text-white">Cookies & analytics:</strong> this site uses no profiling cookies or ad banners. Aggregate analytics run via GoatCounter, while English editorial translations (when selected) use MyMemory and content/hosting relies on GitHub Pages and Google Sheets.',
-        modalP3: '<strong class="text-white">Technical logs & external links:</strong> delivery via GitHub Pages and external resources (CDNs, Google Sheets, news and social links) involve standard network connections and third-party terms.',
-        modalClose: "Close"
+        footerGoat: "Cookieless aggregate analytics (GoatCounter)"
       }
     };
 
@@ -849,14 +817,8 @@
       setText('no-results', t.noHistoryMatch);
 
       setText('footer-main', t.footerMain);
-      setText('footer-privacy-btn', t.footerPrivacy);
+      setText('footer-privacy-link', t.footerPrivacy);
       setText('footer-goatcounter', t.footerGoat);
-
-      setText('modal-privacy-title', t.modalTitle);
-      setHtml('modal-p1', t.modalP1);
-      setHtml('modal-p2', t.modalP2);
-      setHtml('modal-p3', t.modalP3);
-      setText('modal-close-btn', t.modalClose);
 
       const btnIt = document.getElementById('lang-btn-it');
       const btnEn = document.getElementById('lang-btn-en');
@@ -905,31 +867,6 @@
       renderScudetti();
       filtraStoria();
     }
-
-    function apriPrivacyModal() {
-      const m = document.getElementById('privacy-modal');
-      if (m) {
-        m.classList.remove('hidden');
-        m.classList.add('flex');
-        document.getElementById('modal-close-btn')?.focus();
-      }
-    }
-
-    function chiudiPrivacyModal() {
-      const m = document.getElementById('privacy-modal');
-      if (m) {
-        m.classList.add('hidden');
-        m.classList.remove('flex');
-        document.getElementById('footer-privacy-btn')?.focus();
-      }
-    }
-
-    document.addEventListener('keydown', (e) => {
-      if (e.key === 'Escape') {
-        const m = document.getElementById('privacy-modal');
-        if (m && !m.classList.contains('hidden')) chiudiPrivacyModal();
-      }
-    });
 
     function switchTab(tabId) {
       document.querySelectorAll('.tab-content').forEach(el => el.classList.add('hidden'));
@@ -1753,7 +1690,7 @@
                 const casaTrasf = idxCasaTrasferta !== -1 ? rValori[idxCasaTrasferta] : '';
 
                 if (avv) {
-                  avv = avv.replace(/\binter\b/gi, '').replace(/\bvs\.?\b/gi, '').replace(/^[\s\-–—:]+|[\s\-–—:]+$/g, '').trim();
+                  avv = avv.replace(/inter/gi, '').replace(/vs\.?/gi, '').replace(/^[\s\-–—:]+|[\s\-–—:]+$/g, '').trim();
                   if (avv.length > 1 && dat && dat.includes('/')) {
                     partiteLette.push({
                       competizione: comp || 'Serie A',
@@ -2080,6 +2017,7 @@
   </script>
 </body>
 </html>
+
 
 
 
