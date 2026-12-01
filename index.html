@@ -1171,14 +1171,19 @@
       return new Date(anno, mese, giorno, 23, 59, 59);
     }
 
-    function isMatchCasa(valoreCasaTrasferta, luogo) {
+    function isMatchCasa(valoreCasaTrasferta, luogo, avversario) {
       const raw = String(valoreCasaTrasferta || '').trim().toLowerCase();
-      if (raw === 'casa' || raw === 'home' || raw === 'c' || raw === 'h') return true;
-      if (raw === 'trasferta' || raw === 'away' || raw === 't' || raw === 'a') return false;
+      if (['casa', 'home', 'c', 'h', 'inter', 'si', 'sì', 'true', '1'].includes(raw)) return true;
+      if (['trasferta', 'away', 'fuori', 'fuori casa', 't', 'a', 'f', 'no', 'false', '0'].includes(raw)) return false;
 
-      const l = String(luogo || '').toLowerCase();
-      if (l.includes('trasferta') || l.includes('away')) return false;
-      return l.includes('casa') || l.includes('home') || l.includes('san siro') || l.includes('meazza');
+      const l = String(luogo || '').trim().toLowerCase();
+      if (l.includes('trasferta') || l.includes('away') || l.includes('fuori')) return false;
+      if (l.includes('casa') || l.includes('home') || l.includes('san siro') || l.includes('meazza')) return true;
+
+      // Se nel foglio è stato indicato esplicitamente uno stadio avversario o diverso da San Siro/Meazza
+      if (l.length > 0 && !l.includes('milano')) return false;
+
+      return true;
     }
 
     function renderPartite() {
@@ -1216,7 +1221,7 @@
         const badgeStyle = isUcl
           ? 'bg-yellow-500/20 text-yellow-400 border-yellow-500/30'
           : 'bg-blue-600/20 text-blue-400 border-blue-500/30';
-        const casa = isMatchCasa(p.casaTrasferta, p.luogo);
+        const casa = isMatchCasa(p.casaTrasferta, p.luogo, p.avversario);
         const squadraCasa = casa ? 'INTER' : p.avversario;
         const squadraTrasferta = casa ? p.avversario : 'INTER';
         const luogoLabel = p.luogo || (casa ? t.homeLabel : t.awayLabel);
@@ -1309,7 +1314,7 @@
         const partiRis = String(r.risultato || '').split(/[-–:]/);
         const golSinistra = parseInt(partiRis[0], 10);
         const golDestra = parseInt(partiRis[1], 10);
-        const casa = isMatchCasa(r.casaTrasferta, r.luogo);
+        const casa = isMatchCasa(r.casaTrasferta, r.luogo, r.avversario);
 
         const golInter = casa ? golSinistra : golDestra;
         const golAvv = casa ? golDestra : golSinistra;
@@ -1368,15 +1373,26 @@
         leftBox.appendChild(leftSide);
 
         const midBox = document.createElement('div');
-        midBox.className = "flex items-center gap-2 shrink-0";
+        midBox.className = "flex flex-col items-center gap-1 shrink-0";
+        const scoreTop = document.createElement('div');
+        scoreTop.className = "flex items-center gap-2";
         const scoreEl = document.createElement('span');
         scoreEl.className = "text-xl font-black text-white px-3 py-1 bg-slate-900 rounded-lg";
         scoreEl.textContent = r.risultato || '';
         const resBadge = document.createElement('span');
         resBadge.className = `w-6 h-6 rounded-full flex items-center justify-center font-black text-xs ${badgeColor}`;
         resBadge.textContent = badgeEsito;
-        midBox.appendChild(scoreEl);
-        midBox.appendChild(resBadge);
+        scoreTop.appendChild(scoreEl);
+        scoreTop.appendChild(resBadge);
+
+        const venueTag = document.createElement('span');
+        venueTag.className = casa
+          ? "text-[10px] uppercase tracking-wider font-semibold text-blue-300"
+          : "text-[10px] uppercase tracking-wider font-semibold text-amber-400";
+        venueTag.textContent = casa ? t.homeLabel : t.awayLabel;
+
+        midBox.appendChild(scoreTop);
+        midBox.appendChild(venueTag);
 
         const rightBox = document.createElement('div');
         rightBox.className = "flex flex-col text-right";
@@ -1690,7 +1706,7 @@
                 const casaTrasf = idxCasaTrasferta !== -1 ? rValori[idxCasaTrasferta] : '';
 
                 if (avv) {
-                  avv = avv.replace(/inter/gi, '').replace(/vs\.?/gi, '').replace(/^[\s\-–—:]+|[\s\-–—:]+$/g, '').trim();
+                  avv = avv.replace(/ inter /gi, '').replace(/ vs\.? /gi, '').replace(/^[\s\-–—:]+|[\s\-–—:]+$/g, '').trim();
                   if (avv.length > 1 && dat && dat.includes('/')) {
                     partiteLette.push({
                       competizione: comp || 'Serie A',
@@ -2017,7 +2033,6 @@
   </script>
 </body>
 </html>
-
 
 
 
