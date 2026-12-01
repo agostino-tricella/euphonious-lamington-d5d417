@@ -1366,11 +1366,7 @@
         const leftName = document.createElement('span');
         leftName.className = "text-base font-bold text-white";
         leftName.textContent = casa ? 'INTER' : r.avversario;
-        const leftSide = document.createElement('span');
-        leftSide.className = "text-xs text-slate-400";
-        leftSide.textContent = casa ? t.homeLabel : t.awayLabel;
         leftBox.appendChild(leftName);
-        leftBox.appendChild(leftSide);
 
         const midBox = document.createElement('div');
         midBox.className = "flex flex-col items-center gap-1 shrink-0";
@@ -1399,11 +1395,7 @@
         const rightName = document.createElement('span');
         rightName.className = "text-base font-bold text-white";
         rightName.textContent = casa ? r.avversario : 'INTER';
-        const rightSide = document.createElement('span');
-        rightSide.className = "text-xs text-slate-400";
-        rightSide.textContent = casa ? t.awayLabel : t.homeLabel;
         rightBox.appendChild(rightName);
-        rightBox.appendChild(rightSide);
 
         scoreRow.appendChild(leftBox);
         scoreRow.appendChild(midBox);
@@ -2033,7 +2025,6 @@
   </script>
 </body>
 </html>
-
 
 
 
