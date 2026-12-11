@@ -97,6 +97,14 @@
       overflow: hidden;
       border: 1px solid rgba(255,255,255,0.2);
     }
+    .hp-trap {
+      position: absolute;
+      left: -9999px;
+      width: 1px;
+      height: 1px;
+      opacity: 0;
+      pointer-events: none;
+    }
   </style>
 </head>
 <body class="bg-slate-950 text-slate-100 min-h-screen flex flex-col font-sans selection:bg-yellow-500 selection:text-slate-950">
@@ -192,6 +200,7 @@
             <p id="editoriale-p2"></p>
           </div>
 
+          <!-- Condivisione -->
           <div class="mt-8 pt-5 border-t border-slate-800/80 flex flex-wrap items-center justify-between gap-3">
             <span class="text-xs text-slate-400 font-medium flex items-center gap-1.5">
               <i class="fa-solid fa-share-nodes text-yellow-500"></i> <span id="share-label">Condividi editoriale:</span>
@@ -207,6 +216,86 @@
                 <i class="fa-solid fa-link text-sm"></i> <span id="btn-copia-txt">Copia link</span>
               </button>
             </div>
+          </div>
+
+          <!-- Modulo Commento a Scomparsa -->
+          <div class="mt-6 border-t border-slate-800/80 pt-4">
+            <button
+              type="button"
+              id="toggle-comment-btn"
+              aria-expanded="false"
+              aria-controls="comment-form"
+              class="inline-flex items-center gap-2 text-sm font-semibold text-yellow-400 underline underline-offset-4 hover:text-yellow-300 transition"
+            >
+              <i class="fa-regular fa-comment-dots"></i>
+              <span id="toggle-comment-txt">Lascia un commento</span>
+            </button>
+
+            <form id="comment-form" class="mt-4 hidden space-y-3 max-w-xl" novalidate>
+              <input type="hidden" id="comment-article-title" name="articolo" value="" />
+              <div class="hp-trap" aria-hidden="true">
+                <input type="text" name="website" tabindex="-1" autocomplete="off" />
+              </div>
+
+              <div>
+                <label for="comment-nickname" id="label-comment-nickname" class="block text-xs uppercase tracking-wide text-slate-400 mb-1">
+                  Nickname (facoltativo)
+                </label>
+                <input
+                  type="text"
+                  id="comment-nickname"
+                  name="nickname"
+                  maxlength="80"
+                  placeholder="Es. Nerazzurro88"
+                  class="w-full rounded-lg border border-blue-900/60 bg-slate-900/80 px-3 py-2 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-yellow-500 transition"
+                />
+              </div>
+
+              <div>
+                <label for="comment-email" id="label-comment-email" class="block text-xs uppercase tracking-wide text-slate-400 mb-1">
+                  Email (facoltativa, solo se vuoi eventuale risposta)
+                </label>
+                <input
+                  type="email"
+                  id="comment-email"
+                  name="email"
+                  maxlength="120"
+                  placeholder="nome@esempio.it"
+                  class="w-full rounded-lg border border-blue-900/60 bg-slate-900/80 px-3 py-2 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-yellow-500 transition"
+                />
+              </div>
+
+              <div>
+                <label for="comment-text" id="label-comment-text" class="block text-xs uppercase tracking-wide text-slate-400 mb-1">
+                  Commento
+                </label>
+                <textarea
+                  id="comment-text"
+                  name="commento"
+                  rows="4"
+                  maxlength="3000"
+                  required
+                  placeholder="Scrivi qui il tuo commento sull'editoriale..."
+                  class="w-full rounded-lg border border-blue-900/60 bg-slate-900/80 px-3 py-2 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-yellow-500 transition"
+                ></textarea>
+              </div>
+
+              <p class="text-xs text-slate-400">
+                <span id="comment-privacy-text">Nessun cookie di profilazione. Non inserire dati personali o sensibili.</span>
+                <a href="privacy.html" id="comment-privacy-link" class="underline hover:text-slate-200 ml-1">Privacy</a>
+              </p>
+
+              <div class="flex flex-wrap items-center gap-3 pt-1">
+                <button
+                  type="submit"
+                  id="submit-comment-btn"
+                  class="rounded-lg bg-yellow-500 hover:bg-yellow-400 text-slate-950 px-4 py-2 text-sm font-bold transition disabled:opacity-50 disabled:cursor-not-allowed"
+                >
+                  Invia
+                </button>
+                <span id="comment-status" class="text-xs font-medium" role="status" aria-live="polite"></span>
+              </div>
+            </form>
           </div>
         </div>
 
@@ -419,6 +508,11 @@
 
   <script>
     // =========================================================================
+    // ENDPOINT GOOGLE APPS SCRIPT PER I COMMENTI (incolla qui il tuo URL /exec)
+    // =========================================================================
+    const COMMENT_ENDPOINT = "https://script.google.com/macros/s/AKfycbzU-HCtprfBecomGxUlKKPLXu7QAeaDcB4fwKTVYrpzT5HBB8W5X0gT3qstzJsMY8MX/exec";
+
+    // =========================================================================
     // I LINK CSV DEI TUOI FOGLI GOOGLE
     // =========================================================================
     const urlEditoriale = "https://docs.google.com/spreadsheets/d/e/2PACX-1vSn62RF4Iy-127UzyzGKApuvB8EjgE2O7k8zvv52EqHNfE-ph7FwbPb1xTQOBJEw_4bWo1zbOi0iDyx/pub?gid=1103162255&single=true&output=csv";
@@ -462,6 +556,22 @@
         shareLabel: "Condividi editoriale:",
         copyLink: "Copia link",
         copied: "Copiato!",
+        commentToggle: "Lascia un commento",
+        commentNicknameLabel: "Nickname (facoltativo)",
+        commentNicknamePh: "Es. Nerazzurro88",
+        commentEmailLabel: "Email (facoltativa, solo se vuoi eventuale risposta)",
+        commentEmailPh: "nome@esempio.it",
+        commentTextLabel: "Commento",
+        commentTextPh: "Scrivi qui il tuo commento sull'editoriale...",
+        commentPrivacyText: "Nessun cookie di profilazione. Non inserire dati personali o sensibili.",
+        commentPrivacyLink: "Privacy",
+        commentSubmit: "Invia",
+        commentSending: "Invio in corso...",
+        commentEmpty: "Scrivi un commento prima di inviare.",
+        commentInvalidEmail: "Inserisci un'email valida oppure lascia il campo vuoto.",
+        commentNotConfigured: "Endpoint non ancora configurato.",
+        commentSent: "Commento inviato. Grazie!",
+        commentError: "Errore durante l'invio. Riprova tra poco.",
         editorialAuthor: "A cura della Redazione VoceInterista",
         editorialAdfree: "Spazio libero da pubblicità",
         archiveTitle: "Archivio Editoriali Precedenti",
@@ -526,6 +636,22 @@
         shareLabel: "Share editorial:",
         copyLink: "Copy link",
         copied: "Copied!",
+        commentToggle: "Leave a comment",
+        commentNicknameLabel: "Nickname (optional)",
+        commentNicknamePh: "e.g. Nerazzurro88",
+        commentEmailLabel: "Email (optional, only if you want a reply)",
+        commentEmailPh: "name@example.com",
+        commentTextLabel: "Comment",
+        commentTextPh: "Write your thoughts on this editorial...",
+        commentPrivacyText: "No profiling cookies. Do not enter sensitive personal data.",
+        commentPrivacyLink: "Privacy",
+        commentSubmit: "Send",
+        commentSending: "Sending...",
+        commentEmpty: "Please write a comment before sending.",
+        commentInvalidEmail: "Please enter a valid email or leave it blank.",
+        commentNotConfigured: "Comment endpoint not configured yet.",
+        commentSent: "Comment sent. Thank you!",
+        commentError: "Error while sending. Please try again shortly.",
         editorialAuthor: "By VoceInterista Editorial",
         editorialAdfree: "Ad-free independent space",
         archiveTitle: "Previous Editorials Archive",
@@ -833,6 +959,10 @@
         const el = document.getElementById(id);
         if (el) el.innerHTML = val;
       };
+      const setPlaceholder = (id, val) => {
+        const el = document.getElementById(id);
+        if (el) el.placeholder = val;
+      };
 
       setText('header-tagline', t.tagline);
       setText('nav-txt-editoriale', t.navEditoriale);
@@ -845,6 +975,22 @@
       setText('avviso-archivio-torna', t.avvisoTorna);
       setText('share-label', t.shareLabel);
       setText('btn-copia-txt', t.copyLink);
+
+      // Modulo commento a scomparsa
+      setText('toggle-comment-txt', t.commentToggle);
+      setText('label-comment-nickname', t.commentNicknameLabel);
+      setPlaceholder('comment-nickname', t.commentNicknamePh);
+      setText('label-comment-email', t.commentEmailLabel);
+      setPlaceholder('comment-email', t.commentEmailPh);
+      setText('label-comment-text', t.commentTextLabel);
+      setPlaceholder('comment-text', t.commentTextPh);
+      setText('comment-privacy-text', t.commentPrivacyText);
+      setText('comment-privacy-link', t.commentPrivacyLink);
+      const submitCommentBtn = document.getElementById('submit-comment-btn');
+      if (submitCommentBtn && !submitCommentBtn.disabled) {
+        submitCommentBtn.textContent = t.commentSubmit;
+      }
+
       setText('editorial-author', t.editorialAuthor);
       setText('editorial-adfree', t.editorialAdfree);
       setText('archive-title', t.archiveTitle);
@@ -882,8 +1028,7 @@
       setText('scudetti-subtitle', t.scudettiSubtitle);
       setText('history-heading', t.historyHeading);
       setText('history-subtitle', t.historySubtitle);
-      const searchInput = document.getElementById('historySearch');
-      if (searchInput) searchInput.placeholder = t.searchPlaceholder;
+      setPlaceholder('historySearch', t.searchPlaceholder);
       setText('no-results', t.noHistoryMatch);
 
       setText('footer-main', t.footerMain);
@@ -926,10 +1071,12 @@
     function setLanguage(lang) {
       currentLang = (lang === 'en') ? 'en' : 'it';
       try { localStorage.setItem('sn_lang', currentLang); } catch (e) {}
+      const statusEl = document.getElementById('comment-status');
+      if (statusEl) statusEl.textContent = '';
       applyLanguageUI();
       aggiornaUrlStato();
       if (listaEditoriali.length > 0) {
-        mostraEditoriale(currentEditorialeIndex);
+        mostraEditoriale(currentEditorialeIndex, { noScroll: true });
         renderArchivioEditoriali();
       }
       if (notizieSalvate.length > 0) renderNotizie(notizieSalvate);
@@ -1066,6 +1213,7 @@
       if (vuoto) vuoto.classList.add('hidden');
       if (contenuto) contenuto.classList.remove('hidden');
 
+      const cambioPezzo = currentEditorialeIndex !== indice;
       currentEditorialeIndex = indice;
       pendingEditorialParam = null;
       aggiornaUrlStato();
@@ -1073,6 +1221,16 @@
       const token = ++edRenderToken;
       const t = i18n[currentLang] || i18n.it;
       const ed = listaEditoriali[indice];
+
+      // Aggiorna il campo hidden del modulo commenti con Data + Titolo originale italiano
+      const titoloPerEmail = [ed.data, ed.titolo].filter(Boolean).join(' — ');
+      if (typeof window.setCommentArticleTitle === 'function') {
+        window.setCommentArticleTitle(titoloPerEmail);
+      }
+      if (cambioPezzo) {
+        const statusEl = document.getElementById('comment-status');
+        if (statusEl) statusEl.textContent = '';
+      }
 
       const titoloEl = document.getElementById('editoriale-titolo');
       const p1El = document.getElementById('editoriale-p1');
@@ -1320,7 +1478,6 @@
       if (!strData) return null;
       const soloData = String(strData).trim().split(/\s+/)[0];
 
-      // Formato ISO: AAAA-MM-GG o AAAA/MM/GG
       const matchIso = soloData.match(/^(\d{4})[\/\-\.](\d{1,2})[\/\-\.](\d{1,2})$/);
       if (matchIso) {
         const anno = parseInt(matchIso[1], 10);
@@ -1331,7 +1488,6 @@
         }
       }
 
-      // Formato Italiano: GG/MM/AAAA, GG-MM-AAAA, GG.MM.AAAA (anche anno a 2 cifre)
       const matchIt = soloData.match(/^(\d{1,2})[\/\-\.](\d{1,2})[\/\-\.](\d{2,4})$/);
       if (matchIt) {
         const giorno = parseInt(matchIt[1], 10);
@@ -2216,6 +2372,124 @@
       const q = (document.getElementById('historySearch')?.value || '').toLowerCase();
       renderHistory(datiStorici.filter(i => Object.values(i).join(' ').toLowerCase().includes(q)));
     }
+
+    // =========================================================================
+    // MODULO COMMENTO A SCOMPARSA
+    // =========================================================================
+    (function initCommentWidget() {
+      const toggleBtn = document.getElementById("toggle-comment-btn");
+      const form = document.getElementById("comment-form");
+      const articleInput = document.getElementById("comment-article-title");
+      const emailInput = document.getElementById("comment-email");
+      const textInput = document.getElementById("comment-text");
+      const submitBtn = document.getElementById("submit-comment-btn");
+      const statusEl = document.getElementById("comment-status");
+
+      if (!toggleBtn || !form) return;
+
+      let currentArticleRef = "";
+
+      window.setCommentArticleTitle = function (title) {
+        currentArticleRef = title || "";
+        if (articleInput) {
+          articleInput.value = currentArticleRef;
+        }
+      };
+
+      function setStatus(msg, type) {
+        if (!statusEl) return;
+        statusEl.textContent = msg || "";
+        statusEl.className = "text-xs font-medium " + (
+          type === "ok" ? "text-emerald-400" :
+          type === "err" ? "text-rose-400" : "text-slate-300"
+        );
+      }
+
+      toggleBtn.addEventListener("click", function () {
+        const willOpen = form.classList.contains("hidden");
+        form.classList.toggle("hidden", !willOpen);
+        toggleBtn.setAttribute("aria-expanded", String(willOpen));
+        if (willOpen && textInput) {
+          textInput.focus();
+        }
+      });
+
+      form.addEventListener("submit", async function (e) {
+        e.preventDefault();
+        const t = i18n[currentLang] || i18n.it;
+        setStatus("", "");
+
+        const commentValue = (textInput.value || "").trim();
+        if (!commentValue) {
+          setStatus(t.commentEmpty, "err");
+          textInput.focus();
+          return;
+        }
+
+        const emailValue = (emailInput?.value || "").trim();
+        if (emailValue && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(emailValue)) {
+          setStatus(t.commentInvalidEmail, "err");
+          emailInput.focus();
+          return;
+        }
+
+        const safeEndpoint = creaLinkSicuro(COMMENT_ENDPOINT);
+        if (!safeEndpoint || COMMENT_ENDPOINT.startsWith("INCOLLA_QUI")) {
+          setStatus(t.commentNotConfigured, "err");
+          return;
+        }
+
+        // Assicura sempre il titolo dell'editoriale attivo prima di leggere FormData
+        if (articleInput && !articleInput.value) {
+          const ed = listaEditoriali[currentEditorialeIndex] || listaEditoriali[0] || {};
+          currentArticleRef = [ed.data, ed.titolo].filter(Boolean).join(" — ") || getTitoloEditorialeAttivo();
+          articleInput.value = currentArticleRef;
+        }
+
+        submitBtn.disabled = true;
+        submitBtn.textContent = t.commentSending;
+        setStatus(t.commentSending, "");
+
+        try {
+          const formData = new URLSearchParams(new FormData(form));
+          const controller = new AbortController();
+          const timer = setTimeout(() => controller.abort(), 12000);
+
+          const resp = await fetch(safeEndpoint, {
+            method: "POST",
+            body: formData,
+            signal: controller.signal
+          });
+          clearTimeout(timer);
+
+          if (!resp.ok) throw new Error("HTTP " + resp.status);
+
+          let serverOk = true;
+          let serverErr = "";
+          try {
+            const payload = await resp.json();
+            if (payload && payload.ok === false) {
+              serverOk = false;
+              serverErr = payload.error || "";
+            }
+          } catch (_) {}
+
+          if (!serverOk) {
+            setStatus(serverErr || t.commentError, "err");
+          } else {
+            form.reset();
+            // Ripristina il riferimento all'editoriale attivo dopo form.reset()
+            if (articleInput) articleInput.value = currentArticleRef;
+            setStatus(t.commentSent, "ok");
+          }
+        } catch (err) {
+          setStatus(t.commentError, "err");
+        } finally {
+          submitBtn.disabled = false;
+          submitBtn.textContent = (i18n[currentLang] || i18n.it).commentSubmit;
+        }
+      });
+    })();
 
     // =========================================================================
     // AVVIO SEQUENZA E DEEP LINKING
