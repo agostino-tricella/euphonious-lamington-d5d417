@@ -24,7 +24,7 @@
   <!-- URL Canonico e Hreflang -->
   <link rel="canonical" href="https://voceinterista.it/" />
   <link rel="alternate" hreflang="it" href="https://voceinterista.it/" />
-  <link rel="alternate" hreflang="en" href="https://voceinterista.it/" />
+  <link rel="alternate" hreflang="en" href="https://voceinterista.it/?lang=en" />
   <link rel="alternate" hreflang="x-default" href="https://voceinterista.it/" />
 
   <!-- Open Graph / Facebook / WhatsApp / Telegram -->
@@ -83,6 +83,7 @@
   <!-- Librerie Esterne -->
   <script src="https://cdn.tailwindcss.com"></script>
   <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet" media="print" onload="this.media='all'">
+  <noscript><link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet"></noscript>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/PapaParse/5.4.1/papaparse.min.js"></script>
 
   <style>
@@ -115,7 +116,7 @@
 
       <div class="flex items-center gap-2 w-full md:w-auto justify-between md:justify-end">
         <nav class="flex gap-2 bg-slate-900/60 p-1.5 rounded-xl border border-blue-900/40 text-sm overflow-x-auto" aria-label="Sezioni principali">
-          <button onclick="switchTab('editoriale')" id="tab-editoriale" class="nav-btn px-3.5 py-2 rounded-lg font-medium transition bg-blue-700 text-white shadow whitespace-nowrap">
+          <button onclick="switchTab('editoriale')" id="tab-editoriale" aria-current="page" class="nav-btn px-3.5 py-2 rounded-lg font-medium transition bg-blue-700 text-white shadow whitespace-nowrap">
             <i class="fa-solid fa-pen-fancy mr-2"></i><span id="nav-txt-editoriale">Editoriale</span>
           </button>
           <button onclick="switchTab('news')" id="tab-news" class="nav-btn px-3.5 py-2 rounded-lg font-medium transition text-slate-300 hover:text-white whitespace-nowrap">
@@ -133,8 +134,8 @@
         </nav>
 
         <div class="flex items-center bg-slate-900/80 p-1 rounded-xl border border-blue-900/50 text-xs font-bold shrink-0">
-          <button onclick="setLanguage('it')" id="lang-btn-it" class="px-2.5 py-1.5 rounded-lg transition bg-yellow-500 text-slate-950">IT</button>
-          <button onclick="setLanguage('en')" id="lang-btn-en" class="px-2.5 py-1.5 rounded-lg transition text-slate-300 hover:text-white">EN</button>
+          <button onclick="setLanguage('it')" id="lang-btn-it" aria-label="Italiano" class="px-2.5 py-1.5 rounded-lg transition bg-yellow-500 text-slate-950">IT</button>
+          <button onclick="setLanguage('en')" id="lang-btn-en" aria-label="English" class="px-2.5 py-1.5 rounded-lg transition text-slate-300 hover:text-white">EN</button>
         </div>
       </div>
     </div>
@@ -236,7 +237,10 @@
     <section id="section-news" class="tab-content hidden">
       <div class="mb-6 flex flex-wrap justify-between items-end gap-2">
         <div>
-          <h2 id="news-title" class="text-2xl font-bold">Ultime Notizie</h2>
+          <div class="flex items-center gap-3">
+            <h2 id="news-title" class="text-2xl font-bold">Ultime Notizie</h2>
+            <span id="stato-traduzione-news" class="hidden text-xs font-medium text-blue-300"></span>
+          </div>
           <p id="news-subtitle" class="text-sm text-slate-400">Gli articoli e le notizie più rilevanti selezionati dalla redazione con link originale.</p>
         </div>
         <span id="meta-aggiornamento-news" class="text-xs text-slate-500"></span>
@@ -424,9 +428,14 @@
     const urlRisultati  = "https://docs.google.com/spreadsheets/d/e/2PACX-1vSn62RF4Iy-127UzyzGKApuvB8EjgE2O7k8zvv52EqHNfE-ph7FwbPb1xTQOBJEw_4bWo1zbOi0iDyx/pub?gid=896188335&single=true&output=csv";
 
     const CACHE_MAX_AGE_MS = 24 * 60 * 60 * 1000; // 24 ore
+    const VALID_TABS = ['editoriale', 'news', 'partite', 'risultati', 'storia'];
 
     let currentLang = 'it';
+    let currentTab = 'editoriale';
     let currentEditorialeIndex = 0;
+    let pendingEditorialParam = null;
+    let edRenderToken = 0;
+    let newsRenderToken = 0;
     let listaEditoriali = [];
     let notizieSalvate = [];
     let ultimaClassifica = [];
@@ -512,7 +521,7 @@
         avvisoTorna: "Back to today's latest editorial →",
         etichettaOggi: "Daily Take",
         etichettaArchivio: "From the Archive",
-        translatingEd: "Translating editorial...",
+        translatingEd: "Translating...",
         translatedAutoEd: "Auto-translated (EN)",
         shareLabel: "Share editorial:",
         copyLink: "Copy link",
@@ -574,6 +583,67 @@
         return parsed.href;
       } catch (e) {
         return null;
+      }
+    }
+
+    function normalizzaChiaveEditoriale(ed) {
+      if (!ed) return '';
+      const base = String(ed.data || ed.titolo || '').trim().toLowerCase();
+      return base.replace(/\s+/g, '-').replace(/[^a-z0-9\-_\/\.]/gi, '');
+    }
+
+    function risolviIndiceEditorialeDaParam(param) {
+      if (!param || !Array.isArray(listaEditoriali) || listaEditoriali.length === 0) return 0;
+      const target = String(param).trim().toLowerCase();
+      const bySlug = listaEditoriali.findIndex(ed =>
+        normalizzaChiaveEditoriale(ed) === target ||
+        String(ed.data || '').trim().toLowerCase() === target
+      );
+      if (bySlug !== -1) return bySlug;
+      const asNum = parseInt(target, 10);
+      if (!isNaN(asNum) && asNum >= 0 && asNum < listaEditoriali.length) return asNum;
+      return 0;
+    }
+
+    function aggiornaUrlStato() {
+      try {
+        const url = new URL(window.location.href);
+        if (currentLang === 'en') {
+          url.searchParams.set('lang', 'en');
+        } else {
+          url.searchParams.delete('lang');
+        }
+
+        if (currentTab === 'editoriale' && currentEditorialeIndex > 0 && listaEditoriali[currentEditorialeIndex]) {
+          const edKey = normalizzaChiaveEditoriale(listaEditoriali[currentEditorialeIndex]) || String(currentEditorialeIndex);
+          url.searchParams.set('ed', edKey);
+        } else if (!pendingEditorialParam) {
+          url.searchParams.delete('ed');
+        }
+
+        url.hash = currentTab === 'editoriale' ? '' : `#${currentTab}`;
+        window.history.replaceState(null, '', url.toString());
+      } catch (e) {}
+    }
+
+    function getShareUrl() {
+      try {
+        const url = new URL(window.location.href);
+        url.hash = '';
+        if (currentLang === 'en') {
+          url.searchParams.set('lang', 'en');
+        } else {
+          url.searchParams.delete('lang');
+        }
+        if (currentEditorialeIndex > 0 && listaEditoriali[currentEditorialeIndex]) {
+          const edKey = normalizzaChiaveEditoriale(listaEditoriali[currentEditorialeIndex]) || String(currentEditorialeIndex);
+          url.searchParams.set('ed', edKey);
+        } else {
+          url.searchParams.delete('ed');
+        }
+        return url.toString();
+      } catch (e) {
+        return window.location.href;
       }
     }
 
@@ -835,7 +905,7 @@
       aggiornaJsonLd();
     }
 
-    function aggiornaJsonLd() {
+    function aggiornaJsonLd(titoloOverride) {
       const scriptEl = document.getElementById('jsonld-site');
       if (!scriptEl) return;
       try {
@@ -845,7 +915,8 @@
           ? parsed['@graph'].find(item => item['@type'] === 'NewsArticle')
           : null;
         if (articleNode) {
-          if (ed && ed.titolo) articleNode.headline = ed.titolo;
+          const headline = titoloOverride || (ed && ed.titolo);
+          if (headline) articleNode.headline = headline;
           articleNode.inLanguage = currentLang;
         }
         scriptEl.textContent = JSON.stringify(parsed, null, 2);
@@ -856,6 +927,7 @@
       currentLang = (lang === 'en') ? 'en' : 'it';
       try { localStorage.setItem('sn_lang', currentLang); } catch (e) {}
       applyLanguageUI();
+      aggiornaUrlStato();
       if (listaEditoriali.length > 0) {
         mostraEditoriale(currentEditorialeIndex);
         renderArchivioEditoriali();
@@ -868,19 +940,27 @@
       filtraStoria();
     }
 
-    function switchTab(tabId) {
+    function switchTab(tabId, skipUrlUpdate = false) {
+      if (!VALID_TABS.includes(tabId)) tabId = 'editoriale';
+      currentTab = tabId;
+
       document.querySelectorAll('.tab-content').forEach(el => el.classList.add('hidden'));
       document.querySelectorAll('.nav-btn').forEach(btn => {
         btn.classList.remove('bg-blue-700', 'text-white', 'shadow');
         btn.classList.add('text-slate-300');
+        btn.removeAttribute('aria-current');
       });
+
       const section = document.getElementById('section-' + tabId);
       if (section) section.classList.remove('hidden');
       const btn = document.getElementById('tab-' + tabId);
       if (btn) {
         btn.classList.add('bg-blue-700', 'text-white', 'shadow');
         btn.classList.remove('text-slate-300');
+        btn.setAttribute('aria-current', 'page');
       }
+
+      if (!skipUrlUpdate) aggiornaUrlStato();
     }
 
     function pulisciTesto(val) {
@@ -915,35 +995,62 @@
         });
     }
 
-    function getShareText() {
+    function getTitoloEditorialeAttivo() {
+      const domTitolo = document.getElementById('editoriale-titolo')?.textContent?.trim();
+      if (domTitolo) return domTitolo;
       const ed = listaEditoriali[currentEditorialeIndex] || listaEditoriali[0] || {};
-      const titolo = ed.titolo || "Editoriale su VoceInterista";
-      return encodeURIComponent('"' + titolo + '" - VoceInterista: ' + window.location.href);
+      return ed.titolo || (currentLang === 'en' ? "Editorial on VoceInterista" : "Editoriale su VoceInterista");
     }
 
-    function condividiWhatsApp() { window.open('https://api.whatsapp.com/send?text=' + getShareText(), '_blank', 'noopener,noreferrer'); }
+    function getShareText() {
+      const titolo = getTitoloEditorialeAttivo();
+      return encodeURIComponent('"' + titolo + '" - VoceInterista: ' + getShareUrl());
+    }
+
+    function condividiWhatsApp() {
+      window.open('https://api.whatsapp.com/send?text=' + getShareText(), '_blank', 'noopener,noreferrer');
+    }
 
     function condividiTelegram() {
-      const ed = listaEditoriali[currentEditorialeIndex] || listaEditoriali[0] || {};
-      const titolo = encodeURIComponent(ed.titolo || "VoceInterista");
-      const url = encodeURIComponent(window.location.href);
+      const titolo = encodeURIComponent(getTitoloEditorialeAttivo());
+      const url = encodeURIComponent(getShareUrl());
       window.open('https://t.me/share/url?url=' + url + '&text=' + titolo, '_blank', 'noopener,noreferrer');
     }
 
-    function copiaLink() {
+    function mostraFeedbackCopia() {
       const t = i18n[currentLang] || i18n.it;
-      if (navigator.clipboard) {
-        navigator.clipboard.writeText(window.location.href).then(() => {
-          const txt = document.getElementById('btn-copia-txt');
-          if (txt) {
-            txt.textContent = t.copied;
-            setTimeout(() => { txt.textContent = t.copyLink; }, 2000);
-          }
-        });
+      const txt = document.getElementById('btn-copia-txt');
+      if (txt) {
+        txt.textContent = t.copied;
+        setTimeout(() => { txt.textContent = (i18n[currentLang] || i18n.it).copyLink; }, 2000);
       }
     }
 
-    async function mostraEditoriale(indice) {
+    function copiaLink() {
+      const shareUrl = getShareUrl();
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(shareUrl).then(mostraFeedbackCopia).catch(() => copiaLinkFallback(shareUrl));
+      } else {
+        copiaLinkFallback(shareUrl);
+      }
+    }
+
+    function copiaLinkFallback(testo) {
+      try {
+        const ta = document.createElement('textarea');
+        ta.value = testo;
+        ta.setAttribute('readonly', '');
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand('copy');
+        document.body.removeChild(ta);
+        mostraFeedbackCopia();
+      } catch (e) {}
+    }
+
+    async function mostraEditoriale(indice, opz = {}) {
       const loader = document.getElementById('loader-editoriale');
       const contenuto = document.getElementById('contenuto-editoriale');
       const vuoto = document.getElementById('vuoto-editoriale');
@@ -960,6 +1067,10 @@
       if (contenuto) contenuto.classList.remove('hidden');
 
       currentEditorialeIndex = indice;
+      pendingEditorialParam = null;
+      aggiornaUrlStato();
+
+      const token = ++edRenderToken;
       const t = i18n[currentLang] || i18n.it;
       const ed = listaEditoriali[indice];
 
@@ -973,7 +1084,7 @@
       if (p1El) p1El.textContent = ed.p1 || '';
       if (p2El) p2El.textContent = ed.p2 || '';
       if (dataEl) dataEl.textContent = ed.data || '';
-      aggiornaJsonLd();
+      aggiornaJsonLd(ed.titolo);
 
       const avviso = document.getElementById('avviso-archivio');
       const etichetta = document.getElementById('etichetta-editoriale');
@@ -985,7 +1096,7 @@
         const avvisoData = document.getElementById('avviso-archivio-data');
         if (avvisoData) avvisoData.textContent = ed.data || '';
         if (etichetta) etichetta.textContent = t.etichettaArchivio;
-        window.scrollTo({ top: 0, behavior: 'smooth' });
+        if (!opz.noScroll) window.scrollTo({ top: 0, behavior: 'smooth' });
       }
 
       if (currentLang === 'en') {
@@ -994,11 +1105,12 @@
           statoEl.classList.remove('hidden');
         }
         const trad = await traduciEditorialeOggetto(ed);
-        if (currentLang === 'en' && currentEditorialeIndex === indice) {
+        if (token === edRenderToken && currentLang === 'en' && currentEditorialeIndex === indice) {
           if (titoloEl) titoloEl.textContent = trad.titolo;
           if (p1El) p1El.textContent = trad.p1;
           if (p2El) p2El.textContent = trad.p2;
           if (statoEl) statoEl.textContent = t.translatedAutoEd;
+          aggiornaJsonLd(trad.titolo);
         }
       } else if (statoEl) {
         statoEl.textContent = '';
@@ -1024,8 +1136,16 @@
       for (let i = 1; i < listaEditoriali.length; i++) {
         const ed = listaEditoriali[i];
         const card = document.createElement('div');
-        card.className = "bg-inter-card border border-blue-900/40 rounded-xl p-5 flex flex-col justify-between hover:border-yellow-500/50 transition cursor-pointer group";
+        card.className = "bg-inter-card border border-blue-900/40 rounded-xl p-5 flex flex-col justify-between hover:border-yellow-500/50 focus:outline-none focus:ring-2 focus:ring-yellow-500 transition cursor-pointer group";
+        card.tabIndex = 0;
+        card.setAttribute('role', 'button');
         card.onclick = () => mostraEditoriale(i);
+        card.onkeydown = (e) => {
+          if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            mostraEditoriale(i);
+          }
+        };
 
         const topDiv = document.createElement('div');
         const metaRow = document.createElement('div');
@@ -1087,8 +1207,10 @@
       const gridNews = document.getElementById('news-grid');
       const loaderNews = document.getElementById('loader-news');
       const vuotoNews = document.getElementById('vuoto-news');
+      const statoTradNews = document.getElementById('stato-traduzione-news');
       if (!gridNews) return;
       const t = i18n[currentLang] || i18n.it;
+      const token = ++newsRenderToken;
       gridNews.innerHTML = '';
 
       if (loaderNews) loaderNews.classList.add('hidden');
@@ -1096,10 +1218,22 @@
       if (!notizie || notizie.length === 0) {
         gridNews.classList.add('hidden');
         if (vuotoNews) vuotoNews.classList.remove('hidden');
+        if (statoTradNews) statoTradNews.classList.add('hidden');
         return;
       }
 
       if (vuotoNews) vuotoNews.classList.add('hidden');
+
+      const langSnapshot = currentLang;
+      const compitiTraduzione = [];
+
+      if (langSnapshot === 'en' && statoTradNews) {
+        statoTradNews.textContent = t.translatingEd;
+        statoTradNews.classList.remove('hidden');
+      } else if (statoTradNews) {
+        statoTradNews.textContent = '';
+        statoTradNews.classList.add('hidden');
+      }
 
       notizie.forEach(r => {
         const card = document.createElement('article');
@@ -1152,26 +1286,76 @@
         card.appendChild(topDiv);
         card.appendChild(bottomDiv);
         gridNews.appendChild(card);
+
+        if (langSnapshot === 'en') {
+          if (r.titolo) {
+            compitiTraduzione.push(
+              traduciTestoInInglese(r.titolo).then(tr => {
+                if (token === newsRenderToken && currentLang === 'en' && tr) h3.textContent = tr;
+              }).catch(() => {})
+            );
+          }
+          if (r.riassunto) {
+            compitiTraduzione.push(
+              traduciTestoInInglese(r.riassunto).then(tr => {
+                if (token === newsRenderToken && currentLang === 'en' && tr) p.textContent = tr;
+              }).catch(() => {})
+            );
+          }
+        }
       });
+
+      if (langSnapshot === 'en' && compitiTraduzione.length > 0 && statoTradNews) {
+        Promise.allSettled(compitiTraduzione).then(() => {
+          if (token === newsRenderToken && currentLang === 'en') {
+            statoTradNews.textContent = t.translatedAutoEd;
+          }
+        });
+      }
 
       gridNews.classList.remove('hidden');
     }
 
     function parseDataItaliana(strData) {
       if (!strData) return null;
-      const parti = String(strData).split('/');
-      if (parti.length !== 3) return null;
+      const soloData = String(strData).trim().split(/\s+/)[0];
 
-      const giorno = parseInt(parti[0].trim(), 10);
-      const mese = parseInt(parti[1].trim(), 10) - 1;
-      let anno = parseInt(parti[2].trim(), 10);
+      // Formato ISO: AAAA-MM-GG o AAAA/MM/GG
+      const matchIso = soloData.match(/^(\d{4})[\/\-\.](\d{1,2})[\/\-\.](\d{1,2})$/);
+      if (matchIso) {
+        const anno = parseInt(matchIso[1], 10);
+        const mese = parseInt(matchIso[2], 10) - 1;
+        const giorno = parseInt(matchIso[3], 10);
+        if (mese >= 0 && mese <= 11 && giorno >= 1 && giorno <= 31) {
+          return new Date(anno, mese, giorno, 23, 59, 59);
+        }
+      }
 
-      if (isNaN(giorno) || isNaN(mese) || isNaN(anno)) return null;
-      if (anno < 100) anno += 2000;
-      return new Date(anno, mese, giorno, 23, 59, 59);
+      // Formato Italiano: GG/MM/AAAA, GG-MM-AAAA, GG.MM.AAAA (anche anno a 2 cifre)
+      const matchIt = soloData.match(/^(\d{1,2})[\/\-\.](\d{1,2})[\/\-\.](\d{2,4})$/);
+      if (matchIt) {
+        const giorno = parseInt(matchIt[1], 10);
+        const mese = parseInt(matchIt[2], 10) - 1;
+        let anno = parseInt(matchIt[3], 10);
+        if (anno < 100) anno += 2000;
+        if (mese >= 0 && mese <= 11 && giorno >= 1 && giorno <= 31) {
+          return new Date(anno, mese, giorno, 23, 59, 59);
+        }
+      }
+
+      return null;
     }
 
-    function isMatchCasa(valoreCasaTrasferta, luogo, avversario) {
+    function pulisciNomeAvversario(nome) {
+      let s = String(nome || '').trim();
+      s = s.replace(/^inter\s*(?:vs\.?|[-–—:])\s*/i, '');
+      s = s.replace(/\s*(?:vs\.?|[-–—:])\s*inter$/i, '');
+      s = s.replace(/^vs\.?\s+/i, '');
+      s = s.replace(/^[\s\-–—:]+|[\s\-–—:]+$/g, '');
+      return s.trim();
+    }
+
+    function isMatchCasa(valoreCasaTrasferta, luogo) {
       const raw = String(valoreCasaTrasferta || '').trim().toLowerCase();
       if (['casa', 'home', 'c', 'h', 'inter', 'si', 'sì', 'true', '1'].includes(raw)) return true;
       if (['trasferta', 'away', 'fuori', 'fuori casa', 't', 'a', 'f', 'no', 'false', '0'].includes(raw)) return false;
@@ -1180,7 +1364,6 @@
       if (l.includes('trasferta') || l.includes('away') || l.includes('fuori')) return false;
       if (l.includes('casa') || l.includes('home') || l.includes('san siro') || l.includes('meazza')) return true;
 
-      // Se nel foglio è stato indicato esplicitamente uno stadio avversario o diverso da San Siro/Meazza
       if (l.length > 0 && !l.includes('milano')) return false;
 
       return true;
@@ -1221,7 +1404,7 @@
         const badgeStyle = isUcl
           ? 'bg-yellow-500/20 text-yellow-400 border-yellow-500/30'
           : 'bg-blue-600/20 text-blue-400 border-blue-500/30';
-        const casa = isMatchCasa(p.casaTrasferta, p.luogo, p.avversario);
+        const casa = isMatchCasa(p.casaTrasferta, p.luogo);
         const squadraCasa = casa ? 'INTER' : p.avversario;
         const squadraTrasferta = casa ? p.avversario : 'INTER';
         const luogoLabel = p.luogo || (casa ? t.homeLabel : t.awayLabel);
@@ -1314,7 +1497,7 @@
         const partiRis = String(r.risultato || '').split(/[-–:]/);
         const golSinistra = parseInt(partiRis[0], 10);
         const golDestra = parseInt(partiRis[1], 10);
-        const casa = isMatchCasa(r.casaTrasferta, r.luogo, r.avversario);
+        const casa = isMatchCasa(r.casaTrasferta, r.luogo);
 
         const golInter = casa ? golSinistra : golDestra;
         const golAvv = casa ? golDestra : golSinistra;
@@ -1495,7 +1678,10 @@
       const edCache = leggiDaCache('editoriale');
       if (edCache && edCache.data.length > 0) {
         listaEditoriali = edCache.data;
-        mostraEditoriale(0);
+        const paramSalvato = pendingEditorialParam;
+        const startIdx = paramSalvato ? risolviIndiceEditorialeDaParam(paramSalvato) : 0;
+        mostraEditoriale(startIdx, { noScroll: true });
+        pendingEditorialParam = paramSalvato;
         renderArchivioEditoriali();
         impostaMetaAggiornamento('meta-aggiornamento-ed', edCache.updatedAt);
       }
@@ -1564,7 +1750,10 @@
               salvaInCache('editoriale', freschi);
               impostaStatoSezione('editoriale', 'none');
               impostaMetaAggiornamento('meta-aggiornamento-ed', Date.now());
-              mostraEditoriale(0);
+              const targetIdx = pendingEditorialParam
+                ? risolviIndiceEditorialeDaParam(pendingEditorialParam)
+                : (currentEditorialeIndex < freschi.length ? currentEditorialeIndex : 0);
+              mostraEditoriale(targetIdx, { noScroll: true });
               renderArchivioEditoriali();
             } else {
               gestisciErroreSezione('editoriale', 'editoriale', () => mostraEditoriale(-1));
@@ -1698,8 +1887,8 @@
                 const casaTrasf = idxCasaTrasferta !== -1 ? rValori[idxCasaTrasferta] : '';
 
                 if (avv) {
-                  avv = avv.replace(/ inter /gi, '').replace(/ vs\.? /gi, '').replace(/^[\s\-–—:]+|[\s\-–—:]+$/g, '').trim();
-                  if (avv.length > 1 && dat && dat.includes('/')) {
+                  avv = pulisciNomeAvversario(avv);
+                  if (avv.length > 1 && parseDataItaliana(dat) !== null) {
                     partiteLette.push({
                       competizione: comp || 'Serie A',
                       avversario: avv,
@@ -1756,7 +1945,7 @@
                 const rValori = Object.keys(r).map(k => pulisciTesto(r[k]));
                 const dat = idxData !== -1 ? rValori[idxData] : rValori[0];
                 const comp = idxCompetizione !== -1 ? rValori[idxCompetizione] : rValori[1];
-                const avv = idxAvversario !== -1 ? rValori[idxAvversario] : rValori[2];
+                const avv = pulisciNomeAvversario(idxAvversario !== -1 ? rValori[idxAvversario] : rValori[2]);
                 const ris = idxRisultato !== -1 ? rValori[idxRisultato] : rValori[3];
                 const marc = idxMarcatori !== -1 ? rValori[idxMarcatori] : rValori[4];
                 const luog = idxLuogo !== -1 ? rValori[idxLuogo] : rValori[5];
@@ -1890,7 +2079,8 @@
         titoloEn: "The Foundation: Brothers of the World",
         categoriaEn: "Origins",
         dettagliEn: "March 9, 1908: Football Club Internazionale is founded at the Orologio Restaurant in Milan by 44 founding members breaking away from Milan.",
-        link: "https://en.wikipedia.org/wiki/History_of_Inter_Milan"
+        linkIt: "https://it.wikipedia.org/wiki/Storia_del_Football_Club_Internazionale_Milano",
+        linkEn: "https://en.wikipedia.org/wiki/History_of_Inter_Milan"
       },
       {
         anno: "1964 - 1965",
@@ -1900,7 +2090,8 @@
         titoloEn: "Helenio Herrera's Grande Inter",
         categoriaEn: "Herrera Era",
         dettagliEn: "Back-to-back European Cups and Intercontinental Cups coached by 'Il Mago', featuring icons like Mazzola, Facchetti, Picchi, and Suárez.",
-        link: "https://en.wikipedia.org/wiki/Grande_Inter"
+        linkIt: "https://it.wikipedia.org/wiki/Grande_Inter",
+        linkEn: "https://en.wikipedia.org/wiki/Grande_Inter"
       },
       {
         anno: "1998",
@@ -1910,7 +2101,8 @@
         titoloEn: "UEFA Cup Triumph in Paris",
         categoriaEn: "Europe",
         dettagliEn: "A 3-0 win over Lazio at the Parc des Princes with goals from Zamorano, Zanetti, and Ronaldo's unforgettable stepover.",
-        link: "https://en.wikipedia.org/wiki/1998_UEFA_Cup_final"
+        linkIt: "https://it.wikipedia.org/wiki/Coppa_UEFA_1997-1998",
+        linkEn: "https://en.wikipedia.org/wiki/1998_UEFA_Cup_final"
       },
       {
         anno: "2010",
@@ -1920,7 +2112,8 @@
         titoloEn: "The Historic Treble",
         categoriaEn: "Triumph",
         dettagliEn: "Serie A, Coppa Italia, and UEFA Champions League won in Madrid against Bayern Munich with Diego Milito's memorable brace.",
-        link: "https://en.wikipedia.org/wiki/2009%E2%80%9310_Inter_Milan_season"
+        linkIt: "https://it.wikipedia.org/wiki/Football_Club_Internazionale_Milano_2009-2010",
+        linkEn: "https://en.wikipedia.org/wiki/2009%E2%80%9310_Inter_Milan_season"
       },
       {
         anno: "2024",
@@ -1930,7 +2123,19 @@
         titoloEn: "The Second Star",
         categoriaEn: "Scudetto",
         dettagliEn: "Inter's 20th league title clinched mathematically in the Milan derby on April 22, 2024.",
-        link: "https://en.wikipedia.org/wiki/2023%E2%80%9324_Inter_Milan_season"
+        linkIt: "https://it.wikipedia.org/wiki/Football_Club_Internazionale_Milano_2023-2024",
+        linkEn: "https://en.wikipedia.org/wiki/2023%E2%80%9324_Inter_Milan_season"
+      },
+      {
+        anno: "2026",
+        titolo: "Il 21° Scudetto",
+        categoria: "Scudetto",
+        dettagli: "Il ventunesimo tricolore della storia nerazzurra conquistato nella stagione 2025-26 sotto la guida di Cristian Chivu, trascinati dai gol di capitan Lautaro Martínez.",
+        titoloEn: "The 21st Scudetto",
+        categoriaEn: "Scudetto",
+        dettagliEn: "Inter's 21st Serie A title won in the 2025-26 campaign under coach Cristian Chivu, led by captain Lautaro Martínez's goals.",
+        linkIt: "https://it.wikipedia.org/wiki/Football_Club_Internazionale_Milano",
+        linkEn: "https://en.wikipedia.org/wiki/Inter_Milan"
       }
     ];
 
@@ -1952,6 +2157,7 @@
         const titolo = isEn ? (item.titoloEn || item.titolo) : item.titolo;
         const categoria = isEn ? (item.categoriaEn || item.categoria) : item.categoria;
         const dettagli = isEn ? (item.dettagliEn || item.dettagli) : item.dettagli;
+        const rawLink = isEn ? (item.linkEn || item.linkIt) : (item.linkIt || item.linkEn);
 
         const card = document.createElement('div');
         card.className = "bg-inter-card border border-blue-900/40 rounded-xl p-5 hover:border-yellow-500/50 transition flex flex-col justify-between";
@@ -1985,7 +2191,7 @@
 
         card.appendChild(topDiv);
 
-        const linkSafe = creaLinkSicuro(item.link);
+        const linkSafe = creaLinkSicuro(rawLink);
         if (linkSafe) {
           const footerDiv = document.createElement('div');
           footerDiv.className = "mt-4 pt-3 border-t border-slate-800/60";
@@ -2011,11 +2217,36 @@
       renderHistory(datiStorici.filter(i => Object.values(i).join(' ').toLowerCase().includes(q)));
     }
 
-    // Avvio sequenza
+    // =========================================================================
+    // AVVIO SEQUENZA E DEEP LINKING
+    // =========================================================================
     try {
+      const params = new URLSearchParams(window.location.search);
+      const urlLang = params.get('lang');
       const savedLang = localStorage.getItem('sn_lang');
-      if (savedLang === 'en' || savedLang === 'it') currentLang = savedLang;
+      if (urlLang === 'en' || urlLang === 'it') {
+        currentLang = urlLang;
+      } else if (savedLang === 'en' || savedLang === 'it') {
+        currentLang = savedLang;
+      }
+
+      const edParam = params.get('ed');
+      if (edParam) pendingEditorialParam = edParam;
+
+      const hashTab = window.location.hash.replace('#', '').trim().toLowerCase();
+      if (VALID_TABS.includes(hashTab)) {
+        switchTab(hashTab, true);
+      }
     } catch (e) {}
+
+    window.addEventListener('hashchange', () => {
+      const hashTab = window.location.hash.replace('#', '').trim().toLowerCase();
+      if (VALID_TABS.includes(hashTab) && hashTab !== currentTab) {
+        switchTab(hashTab, true);
+      } else if (!hashTab && currentTab !== 'editoriale') {
+        switchTab('editoriale', true);
+      }
+    });
 
     applyLanguageUI();
     renderScudetti();
