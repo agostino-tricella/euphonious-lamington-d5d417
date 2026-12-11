@@ -207,81 +207,6 @@
               </button>
             </div>
           </div>
-
-          <!-- Form commento privato via email -->
-          <div class="mt-6 pt-5 border-t border-slate-800/80">
-            <button
-              type="button"
-              id="toggle-comment-btn"
-              class="inline-flex items-center gap-2 text-xs font-semibold text-yellow-400 hover:text-yellow-300 underline underline-offset-4 transition"
-            >
-              <i class="fa-regular fa-comment-dots"></i>
-              <span id="comment-toggle-label">Lascia un commento</span>
-            </button>
-
-            <form id="comment-form" class="mt-4 hidden max-w-xl space-y-3 bg-slate-950/60 border border-slate-800 rounded-xl p-4" novalidate>
-              <input type="hidden" id="comment-article-title" name="articolo" value="" />
-              <input type="text" name="website" class="hidden" tabindex="-1" autocomplete="off" />
-
-              <div>
-                <label for="comment-nickname" id="comment-nick-label" class="block text-xs font-medium text-slate-300 mb-1">
-                  Nickname (facoltativo)
-                </label>
-                <input
-                  type="text"
-                  id="comment-nickname"
-                  name="nickname"
-                  maxlength="80"
-                  placeholder="Es. Nerazzurro88"
-                  class="w-full rounded-lg border border-slate-700 bg-slate-900 px-3 py-2 text-sm text-white placeholder-slate-500 focus:border-yellow-500 focus:outline-none"
-                />
-              </div>
-
-              <div>
-                <label for="comment-email" id="comment-email-label" class="block text-xs font-medium text-slate-300 mb-1">
-                  Email (facoltativa, solo per eventuale risposta)
-                </label>
-                <input
-                  type="email"
-                  id="comment-email"
-                  name="email"
-                  maxlength="120"
-                  placeholder="nome@esempio.it"
-                  class="w-full rounded-lg border border-slate-700 bg-slate-900 px-3 py-2 text-sm text-white placeholder-slate-500 focus:border-yellow-500 focus:outline-none"
-                />
-              </div>
-
-              <div>
-                <label for="comment-text" id="comment-text-label" class="block text-xs font-medium text-slate-300 mb-1">
-                  Commento
-                </label>
-                <textarea
-                  id="comment-text"
-                  name="commento"
-                  rows="4"
-                  maxlength="3000"
-                  required
-                  placeholder="Scrivi qui il tuo pensiero sull'editoriale..."
-                  class="w-full rounded-lg border border-slate-700 bg-slate-900 px-3 py-2 text-sm text-white placeholder-slate-500 focus:border-yellow-500 focus:outline-none"
-                ></textarea>
-              </div>
-
-              <p id="comment-privacy-note" class="text-[11px] text-slate-400 leading-relaxed">
-                Nessun cookie di profilazione. Il messaggio viene inviato privatamente via email: non inserire dati personali o sensibili.
-              </p>
-
-              <div class="flex flex-wrap items-center gap-3 pt-1">
-                <button
-                  type="submit"
-                  id="submit-comment-btn"
-                  class="rounded-lg bg-blue-700 hover:bg-blue-600 text-white px-4 py-2 text-xs font-bold transition disabled:opacity-50"
-                >
-                  <span id="comment-submit-txt">Invia</span>
-                </button>
-                <span id="comment-status" class="text-xs text-slate-300" role="status" aria-live="polite"></span>
-              </div>
-            </form>
-          </div>
         </div>
 
         <div id="vuoto-editoriale" class="hidden py-6 text-center text-slate-400 text-sm space-y-2">
@@ -476,17 +401,6 @@
     </section>
   </main>
 
-  <!-- Pulsante Torna in alto -->
-  <button
-    type="button"
-    id="back-to-top-btn"
-    aria-label="Torna in alto"
-    class="fixed bottom-6 right-6 z-40 hidden items-center gap-1.5 rounded-full border border-yellow-500/40 bg-inter-blue/95 hover:bg-blue-800 text-yellow-400 px-3.5 py-2.5 text-xs font-bold shadow-xl backdrop-blur transition active:scale-95"
-  >
-    <i class="fa-solid fa-arrow-up"></i>
-    <span id="back-to-top-txt">Torna in alto</span>
-  </button>
-
   <!-- Footer -->
   <footer class="bg-slate-950 border-t border-slate-900 py-6 text-center text-xs text-slate-500 space-y-2">
     <p id="footer-main">VoceInterista — Spazio libero dedicato all'Inter. Nessun cookie di profilazione o banner pubblicitario.</p>
@@ -501,14 +415,13 @@
 
   <script>
     // =========================================================================
-    // I LINK CSV DEI TUOI FOGLI GOOGLE E ENDPOINT COMMENTI
+    // I LINK CSV DEI TUOI FOGLI GOOGLE
     // =========================================================================
     const urlEditoriale = "https://docs.google.com/spreadsheets/d/e/2PACX-1vSn62RF4Iy-127UzyzGKApuvB8EjgE2O7k8zvv52EqHNfE-ph7FwbPb1xTQOBJEw_4bWo1zbOi0iDyx/pub?gid=1103162255&single=true&output=csv";
     const urlNews       = "https://docs.google.com/spreadsheets/d/e/2PACX-1vSn62RF4Iy-127UzyzGKApuvB8EjgE2O7k8zvv52EqHNfE-ph7FwbPb1xTQOBJEw_4bWo1zbOi0iDyx/pub?gid=0&single=true&output=csv";
     const urlClassifica = "https://docs.google.com/spreadsheets/d/e/2PACX-1vSn62RF4Iy-127UzyzGKApuvB8EjgE2O7k8zvv52EqHNfE-ph7FwbPb1xTQOBJEw_4bWo1zbOi0iDyx/pub?gid=800691554&single=true&output=csv";
     const urlPartite    = "https://docs.google.com/spreadsheets/d/e/2PACX-1vSn62RF4Iy-127UzyzGKApuvB8EjgE2O7k8zvv52EqHNfE-ph7FwbPb1xTQOBJEw_4bWo1zbOi0iDyx/pub?gid=1758756015&single=true&output=csv";
     const urlRisultati  = "https://docs.google.com/spreadsheets/d/e/2PACX-1vSn62RF4Iy-127UzyzGKApuvB8EjgE2O7k8zvv52EqHNfE-ph7FwbPb1xTQOBJEw_4bWo1zbOi0iDyx/pub?gid=896188335&single=true&output=csv";
-    const urlCommenti   = "https://script.google.com/macros/s/AKfycbzU-HCtprfBecomGxUlKKPLXu7QAeaDcB4fwKTVYrpzT5HBB8W5X0gT3qstzJsMY8MX/exec";[cite: 2]
 
     const CACHE_MAX_AGE_MS = 24 * 60 * 60 * 1000; // 24 ore
 
@@ -540,19 +453,6 @@
         shareLabel: "Condividi editoriale:",
         copyLink: "Copia link",
         copied: "Copiato!",
-        commentToggle: "Lascia un commento",
-        commentNickLabel: "Nickname (facoltativo)",
-        commentNickPlaceholder: "Es. Nerazzurro88",
-        commentEmailLabel: "Email (facoltativa, solo per eventuale risposta)",
-        commentTextLabel: "Commento",
-        commentTextPlaceholder: "Scrivi qui il tuo pensiero sull'editoriale...",
-        commentPrivacyNote: "Nessun cookie di profilazione. Il messaggio viene inviato privatamente via email: non inserire dati personali o sensibili.",
-        commentSubmit: "Invia",
-        commentSending: "Invio in corso...",
-        commentSent: "Commento inviato. Grazie!",
-        commentEmpty: "Scrivi un commento prima di inviare.",
-        commentError: "Errore durante l'invio. Riprova tra poco.",
-        backToTop: "Torna in alto",
         editorialAuthor: "A cura della Redazione VoceInterista",
         editorialAdfree: "Spazio libero da pubblicità",
         archiveTitle: "Archivio Editoriali Precedenti",
@@ -617,19 +517,6 @@
         shareLabel: "Share editorial:",
         copyLink: "Copy link",
         copied: "Copied!",
-        commentToggle: "Leave a comment",
-        commentNickLabel: "Nickname (optional)",
-        commentNickPlaceholder: "e.g. Nerazzurro88",
-        commentEmailLabel: "Email (optional, only if you want a reply)",
-        commentTextLabel: "Comment",
-        commentTextPlaceholder: "Write your thoughts on this editorial...",
-        commentPrivacyNote: "No profiling cookies. Sent privately via email: please do not include personal or sensitive data.",
-        commentSubmit: "Send",
-        commentSending: "Sending...",
-        commentSent: "Comment sent. Thank you!",
-        commentEmpty: "Please write a comment before sending.",
-        commentError: "Error sending comment. Please try again shortly.",
-        backToTop: "Back to top",
         editorialAuthor: "By VoceInterista Editorial",
         editorialAdfree: "Ad-free independent space",
         archiveTitle: "Previous Editorials Archive",
@@ -863,11 +750,6 @@
       };
     }
 
-    function aggiornaTitoloCommento(titolo) {
-      const hiddenTitle = document.getElementById('comment-article-title');
-      if (hiddenTitle) hiddenTitle.value = titolo || '';
-    }
-
     function applyLanguageUI() {
       const t = i18n[currentLang] || i18n.it;
       document.documentElement.lang = t.htmlLang;
@@ -893,19 +775,6 @@
       setText('avviso-archivio-torna', t.avvisoTorna);
       setText('share-label', t.shareLabel);
       setText('btn-copia-txt', t.copyLink);
-
-      setText('comment-toggle-label', t.commentToggle);
-      setText('comment-nick-label', t.commentNickLabel);
-      const nickInput = document.getElementById('comment-nickname');
-      if (nickInput) nickInput.placeholder = t.commentNickPlaceholder;
-      setText('comment-email-label', t.commentEmailLabel);
-      setText('comment-text-label', t.commentTextLabel);
-      const textInput = document.getElementById('comment-text');
-      if (textInput) textInput.placeholder = t.commentTextPlaceholder;
-      setText('comment-privacy-note', t.commentPrivacyNote);
-      setText('comment-submit-txt', t.commentSubmit);
-      setText('back-to-top-txt', t.backToTop);
-
       setText('editorial-author', t.editorialAuthor);
       setText('editorial-adfree', t.editorialAdfree);
       setText('archive-title', t.archiveTitle);
@@ -1104,7 +973,6 @@
       if (p1El) p1El.textContent = ed.p1 || '';
       if (p2El) p2El.textContent = ed.p2 || '';
       if (dataEl) dataEl.textContent = ed.data || '';
-      aggiornaTitoloCommento(ed.titolo || '');
       aggiornaJsonLd();
 
       const avviso = document.getElementById('avviso-archivio');
@@ -1130,7 +998,6 @@
           if (titoloEl) titoloEl.textContent = trad.titolo;
           if (p1El) p1El.textContent = trad.p1;
           if (p2El) p2El.textContent = trad.p2;
-          aggiornaTitoloCommento(trad.titolo || ed.titolo || '');
           if (statoEl) statoEl.textContent = t.translatedAutoEd;
         }
       } else if (statoEl) {
@@ -1313,6 +1180,7 @@
       if (l.includes('trasferta') || l.includes('away') || l.includes('fuori')) return false;
       if (l.includes('casa') || l.includes('home') || l.includes('san siro') || l.includes('meazza')) return true;
 
+      // Se nel foglio è stato indicato esplicitamente uno stadio avversario o diverso da San Siro/Meazza
       if (l.length > 0 && !l.includes('milano')) return false;
 
       return true;
@@ -2143,66 +2011,24 @@
       renderHistory(datiStorici.filter(i => Object.values(i).join(' ').toLowerCase().includes(q)));
     }
 
-    // Gestione form commenti privato via email
-    (function initCommentForm() {
-      const toggleBtn = document.getElementById('toggle-comment-btn');
-      const form = document.getElementById('comment-form');
-      const textInput = document.getElementById('comment-text');
-      const submitBtn = document.getElementById('submit-comment-btn');
-      const statusEl = document.getElementById('comment-status');
+    // Avvio sequenza
+    try {
+      const savedLang = localStorage.getItem('sn_lang');
+      if (savedLang === 'en' || savedLang === 'it') currentLang = savedLang;
+    } catch (e) {}
 
-      if (!toggleBtn || !form) return;
+    applyLanguageUI();
+    renderScudetti();
+    renderHistory(datiStorici);
+    caricaDaCacheLocale();
+    sincronizzaConGoogle();
+  </script>
+</body>
+</html>
 
-      toggleBtn.addEventListener('click', function () {
-        const isHidden = form.classList.contains('hidden');
-        form.classList.toggle('hidden', !isHidden);
-        if (isHidden && textInput) {
-          textInput.focus();
-        }
-      });
 
-      form.addEventListener('submit', async function (e) {
-        e.preventDefault();
-        const t = i18n[currentLang] || i18n.it;
-        if (statusEl) statusEl.textContent = '';
 
-        const commentValue = textInput ? textInput.value.trim() : '';
-        if (!commentValue) {
-          if (statusEl) statusEl.textContent = t.commentEmpty;
-          if (textInput) textInput.focus();
-          return;
-        }
 
-        const titoloCorrente = document.getElementById('editoriale-titolo')?.textContent.trim() || '';
-        aggiornaTitoloCommento(titoloCorrente);
-
-        if (submitBtn) submitBtn.disabled = true;
-        if (statusEl) statusEl.textContent = t.commentSending;
-
-        try {
-          const payload = new URLSearchParams(new FormData(form));
-          await fetch(urlCommenti, {
-            method: 'POST',
-            mode: 'no-cors',
-            headers: {
-              'Content-Type': 'application/x-www-form-urlencoded;charset=UTF-8'
-            },
-            body: payload.toString()
-          });
-
-          form.reset();
-          aggiornaTitoloCommento(titoloCorrente);
-          if (statusEl) statusEl.textContent = t.commentSent;
-        } catch (err) {
-          if (statusEl) statusEl.textContent = t.commentError;
-        } finally {
-          if (submitBtn) submitBtn.disabled = false;
-        }
-      });
-    })();
-
-    // Gestione pulsante Torna in alto
-    (function init
 
 
 
