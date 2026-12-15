@@ -195,7 +195,7 @@
             <span class="text-xs text-slate-400 font-medium flex items-center gap-1.5">
               <i class="fa-solid fa-share-nodes text-yellow-500"></i> <span id="share-label">Condividi editoriale:</span>
             </span>
-            <div class="flex items-center gap-2">
+            <div class="flex flex-wrap items-center gap-2">
               <button onclick="condividiWhatsApp()" class="inline-flex items-center gap-1.5 bg-emerald-600/20 hover:bg-emerald-600/30 text-emerald-400 border border-emerald-500/30 px-3 py-1.5 rounded-lg text-xs font-semibold transition active:scale-95">
                 <i class="fa-brands fa-whatsapp text-sm"></i> WhatsApp
               </button>
@@ -205,6 +205,15 @@
               <button onclick="copiaLink()" id="btn-copia" class="inline-flex items-center gap-1.5 bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 px-3 py-1.5 rounded-lg text-xs font-semibold transition active:scale-95">
                 <i class="fa-solid fa-link text-sm"></i> <span id="btn-copia-txt">Copia link</span>
               </button>
+              <a
+                href="https://t.me/TUO_CANALE"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="inline-flex items-center gap-1.5 bg-yellow-500/15 hover:bg-yellow-500/25 text-yellow-300 border border-yellow-500/40 px-3 py-1.5 rounded-lg text-xs font-semibold transition active:scale-95"
+              >
+                <i class="fa-brands fa-telegram text-sm"></i>
+                <span id="channel-btn-txt">Canale Telegram</span>
+              </a>
             </div>
           </div>
 
@@ -537,6 +546,7 @@
         shareLabel: "Condividi editoriale:",
         copyLink: "Copia link",
         copied: "Copiato!",
+        channelBtn: "Canale Telegram",
         commentToggle: "Lascia un commento",
         commentNickLabel: "Nickname (facoltativo)",
         commentNickPlaceholder: "Es. Nerazzurro88",
@@ -614,6 +624,7 @@
         shareLabel: "Share editorial:",
         copyLink: "Copy link",
         copied: "Copied!",
+        channelBtn: "Telegram Channel",
         commentToggle: "Leave a comment",
         commentNickLabel: "Nickname (optional)",
         commentNickPlaceholder: "e.g. Nerazzurro88",
@@ -890,6 +901,7 @@
       setText('avviso-archivio-torna', t.avvisoTorna);
       setText('share-label', t.shareLabel);
       setText('btn-copia-txt', t.copyLink);
+      setText('channel-btn-txt', t.channelBtn);
 
       setText('comment-toggle-label', t.commentToggle);
       setText('comment-nick-label', t.commentNickLabel);
