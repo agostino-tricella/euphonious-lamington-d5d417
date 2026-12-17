@@ -513,8 +513,8 @@
     const urlClassifica = "https://docs.google.com/spreadsheets/d/e/2PACX-1vSn62RF4Iy-127UzyzGKApuvB8EjgE2O7k8zvv52EqHNfE-ph7FwbPb1xTQOBJEw_4bWo1zbOi0iDyx/pub?gid=800691554&single=true&output=csv";
     const urlPartite    = "https://docs.google.com/spreadsheets/d/e/2PACX-1vSn62RF4Iy-127UzyzGKApuvB8EjgE2O7k8zvv52EqHNfE-ph7FwbPb1xTQOBJEw_4bWo1zbOi0iDyx/pub?gid=1758756015&single=true&output=csv";
     const urlRisultati  = "https://docs.google.com/spreadsheets/d/e/2PACX-1vSn62RF4Iy-127UzyzGKApuvB8EjgE2O7k8zvv52EqHNfE-ph7FwbPb1xTQOBJEw_4bWo1zbOi0iDyx/pub?gid=896188335&single=true&output=csv";
-    // Imposta qui l'URL reale del canale (es. "https://t.me/nomecanale"): finche' e' vuoto il pulsante resta nascosto
-    const TELEGRAM_CHANNEL_URL = "";
+    // URL del canale Telegram pubblico (se hai usato un username diverso, cambia "voceinterista" qui sotto)
+    const TELEGRAM_CHANNEL_URL = "https://t.me/voceinterista";
     const urlCommenti   = "https://script.google.com/macros/s/AKfycbzU-HCtprfBecomGxUlKKPLXu7QAeaDcB4fwKTVYrpzT5HBB8W5X0gT3qstzJsMY8MX/exec";
 
     let currentLang = 'it';
@@ -796,25 +796,31 @@
 
     function isErroreTraduttore(txt) {
       const s = String(txt || '').toLowerCase();
-      return s.includes('mymemory warning') || s.includes('query length limit') || s.includes('invalid language pair');
+      return s.includes('mymemory warning') || s.includes('query length limit') || s.includes('invalid language pair') || s.includes('too many requests');
     }
 
-    async function traduciTestoInInglese(testo, stato) {
-      const pulito = String(testo || '').trim();
-      if (!pulito) return '';
-
-      const key = hashTesto(pulito);
-      if (traduzioniCache[key]) return traduzioniCache[key];
-
+    async function traduciConGoogle(testo) {
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), 6000);
+      const url = `https://translate.googleapis.com/translate_a/single?client=gtx&sl=it&tl=en&dt=t&q=${encodeURIComponent(testo)}`;
       try {
-        const cached = localStorage.getItem('sn_tr_en_' + key);
-        if (cached && !isErroreTraduttore(cached)) {
-          traduzioniCache[key] = cached;
-          return cached;
+        const resp = await fetch(url, { signal: controller.signal });
+        clearTimeout(timer);
+        if (!resp.ok) return null;
+        const data = await resp.json();
+        if (Array.isArray(data) && Array.isArray(data[0])) {
+          const out = data[0].map(segmento => (segmento && segmento[0]) ? segmento[0] : '').join('').trim();
+          return out || null;
         }
-      } catch (e) {}
+        return null;
+      } catch (e) {
+        clearTimeout(timer);
+        return null;
+      }
+    }
 
-      const maxLen = 450;
+    async function traduciConMyMemory(pulito) {
+      const maxLen = 420;
       const pezzi = [];
       let resto = pulito;
       while (resto.length > 0) {
@@ -830,52 +836,88 @@
       }
 
       const tradotti = [];
-      let fallitoLocale = false;
+      let tuttoOk = true;
+
       for (const pezzo of pezzi) {
         if (!pezzo) continue;
         try {
           const controller = new AbortController();
-          const timer = setTimeout(() => controller.abort(), 4500);
+          const timer = setTimeout(() => controller.abort(), 5500);
           const url = `https://api.mymemory.translated.net/get?q=${encodeURIComponent(pezzo)}&langpair=it|en`;
           const resp = await fetch(url, { signal: controller.signal });
           clearTimeout(timer);
           if (!resp.ok) {
-            fallitoLocale = true;
+            tuttoOk = false;
             tradotti.push(pezzo);
             continue;
           }
           const data = await resp.json();
           const out = data && data.responseData && data.responseData.translatedText
             ? String(data.responseData.translatedText).trim()
-            : pezzo;
-          if (isErroreTraduttore(out)) { fallitoLocale = true; tradotti.push(pezzo); } else { tradotti.push(out); }
+            : '';
+          if (!out || isErroreTraduttore(out)) {
+            tuttoOk = false;
+            tradotti.push(pezzo);
+          } else {
+            tradotti.push(out);
+          }
         } catch (err) {
-          fallitoLocale = true;
+          tuttoOk = false;
           tradotti.push(pezzo);
         }
       }
 
-      if (fallitoLocale && stato) stato.fallito = true;
-      const risultato = tradotti.join(' ').trim() || pulito;
-      if (!fallitoLocale && !isErroreTraduttore(risultato)) {
-        traduzioniCache[key] = risultato;
-        try { localStorage.setItem('sn_tr_en_' + key, risultato); } catch (e) {}
+      return { testo: tradotti.join(' ').trim() || pulito, completo: tuttoOk };
+    }
+
+    async function traduciTestoInInglese(testo, stato) {
+      const pulito = String(testo || '').trim();
+      if (!pulito) return '';
+
+      const key = hashTesto(pulito);
+      if (traduzioniCache[key]) return traduzioniCache[key];
+
+      try {
+        const cached = localStorage.getItem('sn_tr_en_v2_' + key);
+        if (cached && !isErroreTraduttore(cached)) {
+          traduzioniCache[key] = cached;
+          return cached;
+        }
+      } catch (e) {}
+
+      // 1. Motore primario: traduce l'intero paragrafo in un'unica chiamata
+      const daGoogle = await traduciConGoogle(pulito);
+      if (daGoogle && !isErroreTraduttore(daGoogle)) {
+        traduzioniCache[key] = daGoogle;
+        try { localStorage.setItem('sn_tr_en_v2_' + key, daGoogle); } catch (e) {}
+        return daGoogle;
       }
-      return risultato;
+
+      // 2. Fallback: MyMemory (salva in cache solo se tutti gli spezzoni sono riusciti)
+      const fallback = await traduciConMyMemory(pulito);
+      if (fallback.completo && !isErroreTraduttore(fallback.testo)) {
+        traduzioniCache[key] = fallback.testo;
+        try { localStorage.setItem('sn_tr_en_v2_' + key, fallback.testo); } catch (e) {}
+      } else if (stato) {
+        stato.fallito = true;
+      }
+      return fallback.testo;
     }
 
     async function traduciEditorialeOggetto(ed) {
       if (!ed) return { titolo: '', paragrafi: [], fallita: false };
       const stato = { fallito: false };
       const originali = getParagrafi(ed);
-      const [titolo, ...paragrafi] = await Promise.all([
-        traduciTestoInInglese(ed.titolo || '', stato),
-        ...originali.map(p => traduciTestoInInglese(p, stato))
-      ]);
+      const titolo = await traduciTestoInInglese(ed.titolo || '', stato);
+      const paragrafi = [];
+      for (let i = 0; i < originali.length; i++) {
+        const tr = await traduciTestoInInglese(originali[i], stato);
+        paragrafi.push(tr || originali[i]);
+      }
       return {
         data: ed.data || '',
         titolo: titolo || ed.titolo || '',
-        paragrafi: paragrafi.map((p, i) => p || originali[i]),
+        paragrafi,
         fallita: stato.fallito
       };
     }
