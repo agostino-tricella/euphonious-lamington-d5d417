@@ -24,7 +24,6 @@
   <!-- URL Canonico e Hreflang -->
   <link rel="canonical" href="https://voceinterista.it/" />
   <link rel="alternate" hreflang="it" href="https://voceinterista.it/" />
-  <link rel="alternate" hreflang="en" href="https://voceinterista.it/" />
   <link rel="alternate" hreflang="x-default" href="https://voceinterista.it/" />
 
   <!-- Open Graph / Facebook / WhatsApp / Telegram -->
@@ -99,6 +98,7 @@
   </style>
 </head>
 <body class="bg-slate-950 text-slate-100 min-h-screen flex flex-col font-sans selection:bg-yellow-500 selection:text-slate-950">
+  <noscript><p style="padding:1rem;text-align:center">VoceInterista richiede JavaScript per le sezioni dinamiche. <a href="/editoriali/" style="text-decoration:underline">Leggi gli editoriali</a>.</p></noscript>
 
   <!-- Header -->
   <header class="bg-inter-blue border-b border-blue-900 sticky top-0 z-50 shadow-lg">
@@ -186,10 +186,7 @@
 
         <div id="contenuto-editoriale" class="hidden">
           <h1 id="editoriale-titolo" class="text-2xl md:text-4xl font-extrabold text-white mb-6 leading-tight"></h1>
-          <div class="prose prose-invert max-w-none text-slate-300 space-y-4 text-base md:text-lg leading-relaxed">
-            <p id="editoriale-p1"></p>
-            <p id="editoriale-p2"></p>
-          </div>
+          <div id="editoriale-corpo" class="max-w-none text-slate-300 space-y-4 text-base md:text-lg leading-relaxed"></div>
 
           <div class="mt-8 pt-5 border-t border-slate-800/80 flex flex-wrap items-center justify-between gap-3">
             <span class="text-xs text-slate-400 font-medium flex items-center gap-1.5">
@@ -206,7 +203,7 @@
                 <i class="fa-solid fa-link text-sm"></i> <span id="btn-copia-txt">Copia link</span>
               </button>
               <a
-                href="https://t.me/voceinterista"
+                id="channel-btn" href="#" style="display:none"
                 target="_blank"
                 rel="noopener noreferrer"
                 class="inline-flex items-center gap-1.5 bg-yellow-500/15 hover:bg-yellow-500/25 text-yellow-300 border border-yellow-500/40 px-3 py-1.5 rounded-lg text-xs font-semibold transition active:scale-95"
@@ -230,7 +227,7 @@
 
             <form id="comment-form" class="mt-4 hidden max-w-xl space-y-3 bg-slate-950/60 border border-slate-800 rounded-xl p-4" novalidate>
               <input type="hidden" id="comment-article-title" name="articolo" value="" />
-              <input type="text" name="website" class="hidden" tabindex="-1" autocomplete="off" />
+              <input type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px;opacity:0" />
 
               <div>
                 <label for="comment-nickname" id="comment-nick-label" class="block text-xs font-medium text-slate-300 mb-1">
@@ -378,7 +375,7 @@
         <div class="mb-4 flex flex-wrap items-center justify-between gap-2">
           <div>
             <h2 id="standings-title" class="text-2xl font-bold text-white">Classifica Serie A</h2>
-            <p id="standings-subtitle" class="text-sm text-slate-400">Aggiornata dal foglio Google.</p>
+            <p id="standings-subtitle" class="text-sm text-slate-400">Aggiornata dalla redazione.</p>
           </div>
           <span id="meta-aggiornamento-classifica" class="text-xs text-slate-500"></span>
         </div>
@@ -428,7 +425,7 @@
       <div class="mb-6 flex flex-wrap justify-between items-end gap-2">
         <div>
           <h2 id="results-title" class="text-2xl font-bold text-white">Risultati Stagionali</h2>
-          <p id="results-subtitle" class="text-sm text-slate-400">Punteggi, dettagli e marcatori delle partite dell'Inter aggiornati dal foglio Google.</p>
+          <p id="results-subtitle" class="text-sm text-slate-400">Punteggi, dettagli e marcatori delle partite dell'Inter.</p>
         </div>
         <span id="meta-aggiornamento-risultati" class="text-xs text-slate-500"></span>
       </div>
@@ -500,6 +497,8 @@
   <footer class="bg-slate-950 border-t border-slate-900 py-6 text-center text-xs text-slate-500 space-y-2">
     <p id="footer-main">VoceInterista — Spazio libero dedicato all'Inter. Nessun cookie di profilazione o banner pubblicitario.</p>
     <p>
+      <a href="/editoriali/" class="underline hover:text-slate-300 transition">Archivio editoriali</a>
+      <span aria-hidden="true">·</span>
       <a href="privacy.html" id="footer-privacy-link" class="underline hover:text-slate-300 transition">
         Privacy &amp; Cookie Info
       </a>
@@ -514,9 +513,9 @@
     const urlClassifica = "https://docs.google.com/spreadsheets/d/e/2PACX-1vSn62RF4Iy-127UzyzGKApuvB8EjgE2O7k8zvv52EqHNfE-ph7FwbPb1xTQOBJEw_4bWo1zbOi0iDyx/pub?gid=800691554&single=true&output=csv";
     const urlPartite    = "https://docs.google.com/spreadsheets/d/e/2PACX-1vSn62RF4Iy-127UzyzGKApuvB8EjgE2O7k8zvv52EqHNfE-ph7FwbPb1xTQOBJEw_4bWo1zbOi0iDyx/pub?gid=1758756015&single=true&output=csv";
     const urlRisultati  = "https://docs.google.com/spreadsheets/d/e/2PACX-1vSn62RF4Iy-127UzyzGKApuvB8EjgE2O7k8zvv52EqHNfE-ph7FwbPb1xTQOBJEw_4bWo1zbOi0iDyx/pub?gid=896188335&single=true&output=csv";
+    // Imposta qui l'URL reale del canale (es. "https://t.me/nomecanale"): finche' e' vuoto il pulsante resta nascosto
+    const TELEGRAM_CHANNEL_URL = "";
     const urlCommenti   = "https://script.google.com/macros/s/AKfycbzU-HCtprfBecomGxUlKKPLXu7QAeaDcB4fwKTVYrpzT5HBB8W5X0gT3qstzJsMY8MX/exec";
-
-    const CACHE_MAX_AGE_MS = 24 * 60 * 60 * 1000;
 
     let currentLang = 'it';
     let currentEditorialeIndex = 0;
@@ -543,6 +542,7 @@
         etichettaArchivio: "Dall'Archivio",
         translatingEd: "Traduzione in corso...",
         translatedAutoEd: "Traduzione automatica (EN)",
+        translationFailedEd: "Traduzione non disponibile: testo originale in italiano",
         shareLabel: "Condividi editoriale:",
         copyLink: "Copia link",
         copied: "Copiato!",
@@ -559,6 +559,8 @@
         commentSent: "Commento inviato. Grazie!",
         commentEmpty: "Scrivi un commento prima di inviare.",
         commentError: "Errore durante l'invio. Riprova tra poco.",
+        commentWait: "Attendi qualche secondo prima di inviare un altro commento.",
+        commentEmailInvalid: "Controlla l'indirizzo email.",
         backToTop: "Torna in alto",
         editorialAuthor: "A cura della Redazione VoceInterista",
         editorialAdfree: "Spazio libero da pubblicità",
@@ -574,14 +576,14 @@
         retryUpdate: "Riprova aggiornamento",
         retryLoad: "Riprova a caricare",
         staleCache: "Aggiornamento remoto non riuscito: mostro i dati salvati in cache del",
-        updatedAtPrefix: "Aggiornato al",
+        updatedAtPrefix: "Ultima sincronizzazione",
         fixturesTitle: "Prossimi Impegni Nerazzurri",
         fixturesSubtitle: "Calendario gare, orari e competizioni in programma.",
         noFixtures: "Nessuna partita in programma prossimamente.",
         homeLabel: "Casa",
         awayLabel: "Trasferta",
         standingsTitle: "Classifica Serie A",
-        standingsSubtitle: "Aggiornata dal foglio Google.",
+        standingsSubtitle: "Aggiornata dalla redazione.",
         thTeam: "Squadra",
         thPts: "PT",
         thMp: "G",
@@ -590,7 +592,7 @@
         thL: "P",
         thGd: "DR",
         resultsTitle: "Risultati Stagionali",
-        resultsSubtitle: "Punteggi, dettagli e marcatori delle partite dell'Inter aggiornati dal foglio Google.",
+        resultsSubtitle: "Punteggi, dettagli e marcatori delle partite dell'Inter.",
         noResultsArchive: "Nessun risultato inserito in archivio.",
         scorersLabel: "Marcatori:",
         noScorers: "Nessun marcatore",
@@ -621,6 +623,7 @@
         etichettaArchivio: "From the Archive",
         translatingEd: "Translating editorial...",
         translatedAutoEd: "Auto-translated (EN)",
+        translationFailedEd: "Translation unavailable: showing the original Italian text",
         shareLabel: "Share editorial:",
         copyLink: "Copy link",
         copied: "Copied!",
@@ -637,6 +640,8 @@
         commentSent: "Comment sent. Thank you!",
         commentEmpty: "Please write a comment before sending.",
         commentError: "Error sending comment. Please try again shortly.",
+        commentWait: "Please wait a few seconds before sending another comment.",
+        commentEmailInvalid: "Please check the email address.",
         backToTop: "Back to top",
         editorialAuthor: "By VoceInterista Editorial",
         editorialAdfree: "Ad-free independent space",
@@ -652,14 +657,14 @@
         retryUpdate: "Retry sync",
         retryLoad: "Try loading again",
         staleCache: "Live sync failed: showing cached data from",
-        updatedAtPrefix: "Updated",
+        updatedAtPrefix: "Last sync",
         fixturesTitle: "Upcoming Inter Fixtures",
         fixturesSubtitle: "Scheduled matches, kick-off times, and competitions.",
         noFixtures: "No upcoming fixtures scheduled.",
         homeLabel: "Home",
         awayLabel: "Away",
         standingsTitle: "Serie A Standings",
-        standingsSubtitle: "Synced from Google Sheets.",
+        standingsSubtitle: "Updated by the editorial desk.",
         thTeam: "Team",
         thPts: "PTS",
         thMp: "MP",
@@ -668,7 +673,7 @@
         thL: "L",
         thGd: "GD",
         resultsTitle: "Season Results",
-        resultsSubtitle: "Scores, match details, and Inter goalscorers synced from Google Sheets.",
+        resultsSubtitle: "Scores, match details, and Inter goalscorers.",
         noResultsArchive: "No match results in the archive yet.",
         scorersLabel: "Goalscorers:",
         noScorers: "No goalscorers listed",
@@ -753,11 +758,10 @@
         const parsed = JSON.parse(raw);
         if (parsed && Array.isArray(parsed.data)) {
           const ts = Number(parsed.updatedAt) || 0;
-          const isFresh = ts > 0 && (Date.now() - ts) <= CACHE_MAX_AGE_MS;
-          return { data: parsed.data, updatedAt: ts, isFresh };
+          return { data: parsed.data, updatedAt: ts };
         }
         if (Array.isArray(parsed)) {
-          return { data: parsed, updatedAt: 0, isFresh: false };
+          return { data: parsed, updatedAt: 0 };
         }
         return null;
       } catch (e) {
@@ -795,7 +799,7 @@
       return s.includes('mymemory warning') || s.includes('query length limit') || s.includes('invalid language pair');
     }
 
-    async function traduciTestoInInglese(testo) {
+    async function traduciTestoInInglese(testo, stato) {
       const pulito = String(testo || '').trim();
       if (!pulito) return '';
 
@@ -826,6 +830,7 @@
       }
 
       const tradotti = [];
+      let fallitoLocale = false;
       for (const pezzo of pezzi) {
         if (!pezzo) continue;
         try {
@@ -835,6 +840,7 @@
           const resp = await fetch(url, { signal: controller.signal });
           clearTimeout(timer);
           if (!resp.ok) {
+            fallitoLocale = true;
             tradotti.push(pezzo);
             continue;
           }
@@ -842,14 +848,16 @@
           const out = data && data.responseData && data.responseData.translatedText
             ? String(data.responseData.translatedText).trim()
             : pezzo;
-          tradotti.push(isErroreTraduttore(out) ? pezzo : out);
+          if (isErroreTraduttore(out)) { fallitoLocale = true; tradotti.push(pezzo); } else { tradotti.push(out); }
         } catch (err) {
+          fallitoLocale = true;
           tradotti.push(pezzo);
         }
       }
 
+      if (fallitoLocale && stato) stato.fallito = true;
       const risultato = tradotti.join(' ').trim() || pulito;
-      if (!isErroreTraduttore(risultato)) {
+      if (!fallitoLocale && !isErroreTraduttore(risultato)) {
         traduzioniCache[key] = risultato;
         try { localStorage.setItem('sn_tr_en_' + key, risultato); } catch (e) {}
       }
@@ -857,17 +865,18 @@
     }
 
     async function traduciEditorialeOggetto(ed) {
-      if (!ed) return { titolo: '', p1: '', p2: '' };
-      const [titolo, p1, p2] = await Promise.all([
-        traduciTestoInInglese(ed.titolo || ''),
-        traduciTestoInInglese(ed.p1 || ''),
-        traduciTestoInInglese(ed.p2 || '')
+      if (!ed) return { titolo: '', paragrafi: [], fallita: false };
+      const stato = { fallito: false };
+      const originali = getParagrafi(ed);
+      const [titolo, ...paragrafi] = await Promise.all([
+        traduciTestoInInglese(ed.titolo || '', stato),
+        ...originali.map(p => traduciTestoInInglese(p, stato))
       ]);
       return {
         data: ed.data || '',
         titolo: titolo || ed.titolo || '',
-        p1: p1 || ed.p1 || '',
-        p2: p2 || ed.p2 || ''
+        paragrafi: paragrafi.map((p, i) => p || originali[i]),
+        fallita: stato.fallito
       };
     }
 
@@ -1113,6 +1122,44 @@
       }
     }
 
+    function getParagrafi(ed) {
+      const grezzi = (ed && Array.isArray(ed.paragrafi) && ed.paragrafi.length)
+        ? ed.paragrafi
+        : [ed && ed.p1, ed && ed.p2];
+      const out = [];
+      grezzi.forEach(txt => {
+        String(txt || '').split(/\r?\n+/).forEach(riga => {
+          const s = riga.trim();
+          if (s) out.push(s);
+        });
+      });
+      return out;
+    }
+
+    function renderCorpoEditoriale(paragrafi) {
+      const corpo = document.getElementById('editoriale-corpo');
+      if (!corpo) return;
+      corpo.textContent = '';
+      paragrafi.forEach(txt => {
+        const p = document.createElement('p');
+        p.textContent = txt;
+        corpo.appendChild(p);
+      });
+    }
+
+    // Piu' recente per primo; le righe senza data valida restano in coda nell'ordine del foglio
+    function ordinaEditoriali(lista) {
+      return lista
+        .map((ed, i) => ({ ed, i, d: parseDataItaliana(ed.data) }))
+        .sort((a, b) => {
+          if (a.d && b.d) return (b.d - a.d) || (a.i - b.i);
+          if (a.d) return -1;
+          if (b.d) return 1;
+          return a.i - b.i;
+        })
+        .map(x => x.ed);
+    }
+
     async function mostraEditoriale(indice, aggiornaUrl = true) {
       const loader = document.getElementById('loader-editoriale');
       const contenuto = document.getElementById('contenuto-editoriale');
@@ -1142,14 +1189,11 @@
       }
 
       const titoloEl = document.getElementById('editoriale-titolo');
-      const p1El = document.getElementById('editoriale-p1');
-      const p2El = document.getElementById('editoriale-p2');
       const dataEl = document.getElementById('data-editoriale-attivo');
       const statoEl = document.getElementById('stato-traduzione-ed');
 
       if (titoloEl) titoloEl.textContent = ed.titolo || '';
-      if (p1El) p1El.textContent = ed.p1 || '';
-      if (p2El) p2El.textContent = ed.p2 || '';
+      renderCorpoEditoriale(getParagrafi(ed));
       if (dataEl) dataEl.textContent = ed.data || '';
       aggiornaTitoloCommento(ed.titolo || '');
       aggiornaJsonLd();
@@ -1164,7 +1208,7 @@
         const avvisoData = document.getElementById('avviso-archivio-data');
         if (avvisoData) avvisoData.textContent = ed.data || '';
         if (etichetta) etichetta.textContent = t.etichettaArchivio;
-        window.scrollTo({ top: 0, behavior: 'smooth' });
+        if (aggiornaUrl) window.scrollTo({ top: 0, behavior: 'smooth' });
       }
 
       if (currentLang === 'en') {
@@ -1175,10 +1219,9 @@
         const trad = await traduciEditorialeOggetto(ed);
         if (currentLang === 'en' && currentEditorialeIndex === indice) {
           if (titoloEl) titoloEl.textContent = trad.titolo;
-          if (p1El) p1El.textContent = trad.p1;
-          if (p2El) p2El.textContent = trad.p2;
+          renderCorpoEditoriale(trad.paragrafi);
           aggiornaTitoloCommento(trad.titolo || ed.titolo || '');
-          if (statoEl) statoEl.textContent = t.translatedAutoEd;
+          if (statoEl) statoEl.textContent = trad.fallita ? t.translationFailedEd : t.translatedAutoEd;
         }
       } else if (statoEl) {
         statoEl.textContent = '';
@@ -1338,17 +1381,21 @@
     }
 
     function parseDataItaliana(strData) {
-      if (!strData) return null;
-      const parti = String(strData).split('/');
-      if (parti.length !== 3) return null;
-
-      const giorno = parseInt(parti[0].trim(), 10);
-      const mese = parseInt(parti[1].trim(), 10) - 1;
-      let anno = parseInt(parti[2].trim(), 10);
-
-      if (isNaN(giorno) || isNaN(mese) || isNaN(anno)) return null;
-      if (anno < 100) anno += 2000;
-      return new Date(anno, mese, giorno, 23, 59, 59);
+      const s = String(strData || '').trim();
+      if (!s) return null;
+      let giorno, mese, anno;
+      let m = s.match(/^(\d{4})-(\d{1,2})-(\d{1,2})/);
+      if (m) {
+        anno = +m[1]; mese = +m[2] - 1; giorno = +m[3];
+      } else {
+        m = s.match(/^(\d{1,2})[\/.\-](\d{1,2})[\/.\-](\d{2,4})/);
+        if (!m) return null;
+        giorno = +m[1]; mese = +m[2] - 1; anno = +m[3];
+        if (anno < 100) anno += 2000;
+      }
+      const d = new Date(anno, mese, giorno, 23, 59, 59);
+      if (d.getFullYear() !== anno || d.getMonth() !== mese || d.getDate() !== giorno) return null;
+      return d;
     }
 
     function isMatchCasa(valoreCasaTrasferta, luogo, avversario) {
@@ -1359,10 +1406,8 @@
       const l = String(luogo || '').trim().toLowerCase();
       if (l.includes('trasferta') || l.includes('away') || l.includes('fuori')) return false;
       if (l.includes('casa') || l.includes('home') || l.includes('san siro') || l.includes('meazza')) return true;
-
-      if (l.length > 0 && !l.includes('milano')) return false;
-
-      return true;
+      if (l.length > 0) return l.includes('milano');
+      return null;
     }
 
     function renderPartite() {
@@ -1400,10 +1445,11 @@
         const badgeStyle = isUcl
           ? 'bg-yellow-500/20 text-yellow-400 border-yellow-500/30'
           : 'bg-blue-600/20 text-blue-400 border-blue-500/30';
-        const casa = isMatchCasa(p.casaTrasferta, p.luogo, p.avversario);
+        const casaRaw = isMatchCasa(p.casaTrasferta, p.luogo, p.avversario);
+        const casa = casaRaw !== false;
         const squadraCasa = casa ? 'INTER' : p.avversario;
         const squadraTrasferta = casa ? p.avversario : 'INTER';
-        const luogoLabel = p.luogo || (casa ? t.homeLabel : t.awayLabel);
+        const luogoLabel = p.luogo || (casaRaw === true ? t.homeLabel : casaRaw === false ? t.awayLabel : '');
 
         const card = document.createElement('div');
         card.className = "bg-inter-card border border-blue-900/40 rounded-xl p-5 hover:border-yellow-500/50 transition shadow relative overflow-hidden";
@@ -1414,6 +1460,7 @@
         const compBadge = document.createElement('span');
         compBadge.className = `text-xs border px-2 py-0.5 rounded font-semibold ${badgeStyle}`;
         compBadge.textContent = compLabel;
+        if (!compLabel) compBadge.style.display = 'none';
 
         const oraSpan = document.createElement('span');
         oraSpan.className = "text-xs text-slate-400";
@@ -1493,16 +1540,17 @@
         const partiRis = String(r.risultato || '').split(/[-–:]/);
         const golSinistra = parseInt(partiRis[0], 10);
         const golDestra = parseInt(partiRis[1], 10);
-        const casa = isMatchCasa(r.casaTrasferta, r.luogo, r.avversario);
+        const casaRaw = isMatchCasa(r.casaTrasferta, r.luogo, r.avversario);
+        const casa = casaRaw !== false;
 
         const golInter = casa ? golSinistra : golDestra;
         const golAvv = casa ? golDestra : golSinistra;
 
         let esitoColor = "border-slate-800";
-        let badgeEsito = currentLang === 'en' ? "D" : "N";
+        let badgeEsito = "–";
         let badgeColor = "bg-slate-700 text-slate-100";
 
-        if (!isNaN(golInter) && !isNaN(golAvv)) {
+        if (casaRaw !== null && !isNaN(golInter) && !isNaN(golAvv)) {
           if (golInter > golAvv) {
             esitoColor = "border-emerald-500/40 shadow-[0_0_12px_rgba(16,185,129,0.1)]";
             badgeEsito = currentLang === 'en' ? "W" : "V";
@@ -1511,6 +1559,8 @@
             esitoColor = "border-rose-500/40";
             badgeEsito = currentLang === 'en' ? "L" : "P";
             badgeColor = "bg-rose-600 text-white";
+          } else {
+            badgeEsito = currentLang === 'en' ? "D" : "N";
           }
         }
 
@@ -1529,6 +1579,7 @@
         const compBadge = document.createElement('span');
         compBadge.className = `text-xs border px-2 py-0.5 rounded font-semibold ${badgeStyle}`;
         compBadge.textContent = compLabel;
+        if (!compLabel) compBadge.style.display = 'none';
 
         const dataSpan = document.createElement('span');
         dataSpan.className = "text-xs text-slate-400";
@@ -1564,7 +1615,7 @@
         venueTag.className = casa
           ? "text-[10px] uppercase tracking-wider font-semibold text-blue-300"
           : "text-[10px] uppercase tracking-wider font-semibold text-amber-400";
-        venueTag.textContent = casa ? t.homeLabel : t.awayLabel;
+        venueTag.textContent = casaRaw === null ? '' : (casa ? t.homeLabel : t.awayLabel);
 
         midBox.appendChild(scoreTop);
         midBox.appendChild(venueTag);
@@ -1673,7 +1724,7 @@
     function caricaDaCacheLocale() {
       const edCache = leggiDaCache('editoriale');
       if (edCache && edCache.data.length > 0) {
-        listaEditoriali = edCache.data;
+        listaEditoriali = ordinaEditoriali(edCache.data);
         const idxCache = trovaIndiceDaHash();
         mostraEditoriale(idxCache >= 0 ? idxCache : 0, false);
         renderArchivioEditoriali();
@@ -1731,16 +1782,19 @@
                 const chiavi = Object.keys(riga);
                 const valori = chiavi.filter(k => k !== '__parsed_extra').map(k => pulisciTesto(riga[k])).filter(v => v !== '');
                 if (valori.length === 0) return;
-                const data = leggiValore(riga, 'data', 'giorno', 'date') || valori[0] || 'Oggi';
+                const data = leggiValore(riga, 'data', 'giorno', 'date') || valori[0] || '';
                 const titolo = leggiValore(riga, 'titolo', 'title') || valori[1] || '';
                 const p1 = leggiValore(riga, 'paragrafo1', 'paragrafo 1', 'testo') || valori[2] || '';
                 const p2 = leggiValore(riga, 'paragrafo2', 'paragrafo 2') || valori[3] || '';
-                if (titolo) freschi.push({ data, titolo, p1, p2 });
+                const extra = [3, 4, 5, 6].map(n => leggiValore(riga, 'paragrafo' + n, 'paragrafo ' + n));
+                const paragrafi = [p1, p2, ...extra].filter(Boolean);
+                if (titolo) freschi.push({ data, titolo, p1, p2, paragrafi });
               });
             }
             if (freschi.length > 0) {
-              listaEditoriali = freschi;
-              salvaInCache('editoriale', freschi);
+              const ordinati = ordinaEditoriali(freschi);
+              listaEditoriali = ordinati;
+              salvaInCache('editoriale', ordinati);
               impostaStatoSezione('editoriale', 'none');
               impostaMetaAggiornamento('meta-aggiornamento-ed', Date.now());
               const idxIniziale = trovaIndiceDaHash();
@@ -1876,14 +1930,14 @@
 
                 if (avv) {
                   avv = avv.replace(/ inter /gi, '').replace(/ vs\.? /gi, '').replace(/^[\s\-–—:]+|[\s\-–—:]+$/g, '').trim();
-                  if (avv.length > 1 && dat && dat.includes('/')) {
+                  if (avv.length > 1 && parseDataItaliana(dat)) {
                     partiteLette.push({
-                      competizione: comp || 'Serie A',
+                      competizione: comp || '',
                       avversario: avv,
                       luogo: luog || '',
                       casaTrasferta: casaTrasf,
                       data: dat,
-                      orario: orar || '20:45'
+                      orario: orar || ''
                     });
                   }
                 }
@@ -1941,7 +1995,7 @@
                 if (avv && ris) {
                   risultatiLetti.push({
                     data: dat || '',
-                    competizione: comp || 'Serie A',
+                    competizione: comp || '',
                     avversario: avv,
                     risultato: ris,
                     marcatori: marc || '',
@@ -2187,6 +2241,7 @@
       const textInput = document.getElementById('comment-text');
       const submitBtn = document.getElementById('submit-comment-btn');
       const statusEl = document.getElementById('comment-status');
+      let ultimoInvioCommento = 0;
 
       if (!toggleBtn || !form) return;
 
@@ -2210,6 +2265,23 @@
           return;
         }
 
+        const trappola = form.querySelector('input[name="website"]');
+        if (trappola && trappola.value) {
+          form.reset();
+          if (statusEl) statusEl.textContent = t.commentSent;
+          return;
+        }
+        const emailEl = document.getElementById('comment-email');
+        if (emailEl && emailEl.value && !emailEl.checkValidity()) {
+          if (statusEl) statusEl.textContent = t.commentEmailInvalid;
+          emailEl.focus();
+          return;
+        }
+        if (Date.now() - ultimoInvioCommento < 30000) {
+          if (statusEl) statusEl.textContent = t.commentWait;
+          return;
+        }
+
         const titoloCorrente = document.getElementById('editoriale-titolo')?.textContent.trim() || '';
         aggiornaTitoloCommento(titoloCorrente);
 
@@ -2217,8 +2289,12 @@
         if (statusEl) statusEl.textContent = t.commentSending;
 
         try {
+          if (navigator.onLine === false) throw new Error('offline');
           const payload = new URLSearchParams(new FormData(form));
+          const ctrl = new AbortController();
+          const timer = setTimeout(() => ctrl.abort(), 10000);
           await fetch(urlCommenti, {
+            signal: ctrl.signal,
             method: 'POST',
             mode: 'no-cors',
             headers: {
@@ -2226,6 +2302,8 @@
             },
             body: payload.toString()
           });
+          clearTimeout(timer);
+          ultimoInvioCommento = Date.now();
 
           form.reset();
           aggiornaTitoloCommento(titoloCorrente);
@@ -2272,6 +2350,12 @@
 
     applyLanguageUI();
     renderScudetti();
+    (function initChannelBtn() {
+      const a = document.getElementById('channel-btn');
+      const safe = creaLinkSicuro(TELEGRAM_CHANNEL_URL);
+      if (a && safe) { a.href = safe; a.style.display = ''; }
+    })();
+
     renderHistory(datiStorici);
     caricaDaCacheLocale();
     sincronizzaConGoogle();
