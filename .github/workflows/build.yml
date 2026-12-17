@@ -1,0 +1,24 @@
+name: Genera pagine statiche
+on:
+  schedule: [{ cron: '15 * * * *' }]   # ogni ora
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['build/**']
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 20 }
+      - run: npm install --prefix build
+      - run: SITE_ROOT=. node build/build.mjs
+      - name: Commit se cambia qualcosa
+        run: |
+          git config user.name "build-bot"; git config user.email "build-bot@users.noreply.github.com"
+          git add editoriali sitemap.xml
+          git diff --cached --quiet || (git commit -m "Aggiorna editoriali statici" && git push)
+ 
