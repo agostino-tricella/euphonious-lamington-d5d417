@@ -1,0 +1,115 @@
+// Genera pagine statiche per ogni editoriale + archivio + sitemap, leggendo il foglio Google.
+// Uso: npm install && npm run build   (scrive nella cartella corrente: lanciarlo nella root del sito)
+import fs from 'node:fs/promises';
+import path from 'node:path';
+import Papa from 'papaparse';
+
+const SITE = 'https://voceinterista.it';
+const CSV = process.env.EDITORIALI_CSV_URL ||
+  'https://docs.google.com/spreadsheets/d/e/2PACX-1vSn62RF4Iy-127UzyzGKApuvB8EjgE2O7k8zvv52EqHNfE-ph7FwbPb1xTQOBJEw_4bWo1zbOi0iDyx/pub?gid=1103162255&single=true&output=csv';
+const ROOT = process.env.SITE_ROOT || '.';
+const AUTORE = 'Redazione VoceInterista';
+
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+// stesso algoritmo di creaSlugEditoriale() nell'index.html: i link #slug esistenti restano validi
+const slugify = s => String(s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+  .replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
+
+function isoDate(s) {
+  s = String(s || '').trim();
+  let m = s.match(/^(\d{4})-(\d{1,2})-(\d{1,2})/), y, mo, d;
+  if (m) { y = +m[1]; mo = +m[2]; d = +m[3]; }
+  else {
+    m = s.match(/^(\d{1,2})[\/.\-](\d{1,2})[\/.\-](\d{2,4})/);
+    if (!m) return null;
+    d = +m[1]; mo = +m[2]; y = +m[3]; if (y < 100) y += 2000;
+  }
+  const dt = new Date(Date.UTC(y, mo - 1, d));
+  if (dt.getUTCFullYear() !== y || dt.getUTCMonth() !== mo - 1 || dt.getUTCDate() !== d) return null;
+  return dt.toISOString().slice(0, 10);
+}
+
+async function leggiCsv() {
+  const text = /^https?:/.test(CSV)
+    ? await (async () => {
+        const r = await fetch(CSV, { signal: AbortSignal.timeout(20000) });
+        if (!r.ok) throw new Error(`Foglio non raggiungibile: HTTP ${r.status}`);
+        return r.text();
+      })()
+    : await fs.readFile(CSV, 'utf8');
+  return Papa.parse(text, { header: true, skipEmptyLines: true, transformHeader: h => h.trim().toLowerCase() }).data;
+}
+
+const col = (row, ...names) => { for (const n of names) if (row[n] && row[n].trim()) return row[n].trim(); return ''; };
+
+function normalizza(rows) {
+  const usati = new Set();
+  const out = [];
+  for (const r of rows) {
+    const titolo = col(r, 'titolo', 'title');
+    if (!titolo) continue;
+    const paragrafi = [col(r, 'paragrafo1', 'paragrafo 1', 'testo'), col(r, 'paragrafo2', 'paragrafo 2'),
+      ...[3, 4, 5, 6].map(n => col(r, 'paragrafo' + n, 'paragrafo ' + n))]
+      .flatMap(t => t.split(/\r?\n+/)).map(t => t.trim()).filter(Boolean);
+    if (!paragrafi.length) continue;
+    const dataRaw = col(r, 'data', 'giorno', 'date');
+    let slug = slugify(titolo) || slugify(dataRaw);
+    if (!slug) continue;
+    for (let i = 2; usati.has(slug); i++) slug = `${slugify(titolo)}-${i}`;
+    usati.add(slug);
+    out.push({ titolo, dataRaw, iso: isoDate(dataRaw), paragrafi, slug });
+  }
+  // piu' recente per primo; senza data valida in coda (stessa logica del sito)
+  return out.map((e, i) => ({ e, i })).sort((a, b) =>
+    a.e.iso && b.e.iso ? (b.e.iso.localeCompare(a.e.iso) || a.i - b.i) : a.e.iso ? -1 : b.e.iso ? 1 : a.i - b.i).map(x => x.e);
+}
+
+const CSS = `:root{color-scheme:dark}*{box-sizing:border-box}body{margin:0;background:#020617;color:#e2e8f0;font:18px/1.7 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+main{max-width:46rem;margin:0 auto;padding:2rem 1.25rem 4rem}a{color:#facc15}h1{font-size:2rem;line-height:1.2;margin:.5rem 0 1rem}
+.meta{color:#94a3b8;font-size:.9rem}nav a,.brand{font-weight:700;text-decoration:none}.brand{color:#fff}ul{padding:0;list-style:none}li{margin:0 0 1.1rem}
+li small{display:block;color:#94a3b8}`;
+
+const shell = ({ title, desc, url, body, ld }) => `<!doctype html>
+<html lang="it"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>${esc(title)}</title><meta name="description" content="${esc(desc)}"><link rel="canonical" href="${url}">
+<meta property="og:type" content="article"><meta property="og:title" content="${esc(title)}"><meta property="og:description" content="${esc(desc)}">
+<meta property="og:url" content="${url}"><meta property="og:image" content="${SITE}/assets/og-image.jpg"><meta property="og:locale" content="it_IT">
+<style>${CSS}</style>${ld ? `<script type="application/ld+json">${JSON.stringify(ld).replace(/</g, '\\u003c')}</script>` : ''}</head>
+<body><main><nav><a class="brand" href="/">VoceInterista</a> · <a href="/editoriali/">Tutti gli editoriali</a></nav>${body}</main></body></html>
+`;
+
+const dataIt = iso => iso ? new Date(iso + 'T12:00:00Z').toLocaleDateString('it-IT', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' }) : '';
+
+const eds = normalizza(await leggiCsv());
+if (!eds.length) throw new Error('Nessun editoriale valido nel foglio: build interrotta per non svuotare il sito.');
+
+const dir = path.join(ROOT, 'editoriali');
+await fs.rm(dir, { recursive: true, force: true });
+
+for (const e of eds) {
+  const url = `${SITE}/editoriali/${e.slug}/`;
+  const desc = e.paragrafi[0].slice(0, 155).replace(/\s+\S*$/, '') + '…';
+  const ld = {
+    '@context': 'https://schema.org', '@type': 'NewsArticle', headline: e.titolo.slice(0, 110), inLanguage: 'it',
+    mainEntityOfPage: url, author: { '@type': 'Organization', name: AUTORE },
+    publisher: { '@type': 'Organization', name: 'VoceInterista', logo: { '@type': 'ImageObject', url: `${SITE}/assets/og-image.jpg` } },
+    image: [`${SITE}/assets/og-image.jpg`], ...(e.iso && { datePublished: e.iso, dateModified: e.iso })
+  };
+  const body = `<article><h1>${esc(e.titolo)}</h1><p class="meta">${esc(AUTORE)}${e.iso ? ` · <time datetime="${e.iso}">${dataIt(e.iso)}</time>` : ''}</p>${e.paragrafi.map(p => `<p>${esc(p)}</p>`).join('')}</article>`;
+  await fs.mkdir(path.join(dir, e.slug), { recursive: true });
+  await fs.writeFile(path.join(dir, e.slug, 'index.html'), shell({ title: `${e.titolo} | VoceInterista`, desc, url, body, ld }));
+}
+
+const lista = eds.map(e => `<li><a href="/editoriali/${e.slug}/">${esc(e.titolo)}</a>${e.iso ? `<small>${dataIt(e.iso)}</small>` : ''}</li>`).join('');
+await fs.writeFile(path.join(dir, 'index.html'), shell({
+  title: 'Editoriali | VoceInterista', desc: 'Archivio degli editoriali di VoceInterista sull\'Inter.',
+  url: `${SITE}/editoriali/`, body: `<h1>Editoriali</h1><ul>${lista}</ul>`
+}));
+
+const urls = [{ loc: `${SITE}/`, lastmod: eds.find(e => e.iso)?.iso }, { loc: `${SITE}/editoriali/`, lastmod: eds.find(e => e.iso)?.iso },
+  ...eds.map(e => ({ loc: `${SITE}/editoriali/${e.slug}/`, lastmod: e.iso }))];
+await fs.writeFile(path.join(ROOT, 'sitemap.xml'),
+  `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.map(u => `  <url><loc>${u.loc}</loc>${u.lastmod ? `<lastmod>${u.lastmod}</lastmod>` : ''}</url>`).join('\n')}\n</urlset>\n`);
+
+console.log(`OK: ${eds.length} editoriali, archivio e sitemap generati.`);
