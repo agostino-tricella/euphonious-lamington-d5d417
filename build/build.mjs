@@ -9,6 +9,7 @@ const CSV = process.env.EDITORIALI_CSV_URL ||
   'https://docs.google.com/spreadsheets/d/e/2PACX-1vSn62RF4Iy-127UzyzGKApuvB8EjgE2O7k8zvv52EqHNfE-ph7FwbPb1xTQOBJEw_4bWo1zbOi0iDyx/pub?gid=1103162255&single=true&output=csv';
 const ROOT = process.env.SITE_ROOT || '.';
 const AUTORE = 'Redazione VoceInterista';
+const TELEGRAM = 'https://t.me/voceinterista';
 
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
@@ -68,7 +69,7 @@ function normalizza(rows) {
 const CSS = `:root{color-scheme:dark}*{box-sizing:border-box}body{margin:0;background:#020617;color:#e2e8f0;font:18px/1.7 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
 main{max-width:46rem;margin:0 auto;padding:2rem 1.25rem 4rem}a{color:#facc15}h1{font-size:2rem;line-height:1.2;margin:.5rem 0 1rem}
 .meta{color:#94a3b8;font-size:.9rem}nav a,.brand{font-weight:700;text-decoration:none}.brand{color:#fff}ul{padding:0;list-style:none}li{margin:0 0 1.1rem}
-li small{display:block;color:#94a3b8}`;
+li small{display:block;color:#94a3b8}.share{margin-top:2.5rem;padding-top:1rem;border-top:1px solid #1e293b}`;
 
 const shell = ({ title, desc, url, body, ld }) => `<!doctype html>
 <html lang="it"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
@@ -97,7 +98,12 @@ for (const e of eds) {
     publisher: { '@type': 'Organization', name: 'VoceInterista', logo: { '@type': 'ImageObject', url: `${SITE}/assets/og-image.jpg` } },
     image: [`${SITE}/assets/og-image.jpg`], ...(e.iso && { datePublished: e.iso, dateModified: e.iso })
   };
-  const body = `<article><h1>${esc(e.titolo)}</h1><p class="meta">${esc(AUTORE)}${e.iso ? ` · <time datetime="${e.iso}">${dataIt(e.iso)}</time>` : ''}</p>${e.paragrafi.map(p => `<p>${esc(p)}</p>`).join('')}</article>`;
+  const utm = fonte => `${url}?utm_source=${fonte}&utm_medium=social&utm_campaign=editoriale`;
+  const waUrl = 'https://api.whatsapp.com/send?text=' + encodeURIComponent(`"${e.titolo}" - VoceInterista: ${utm('whatsapp')}`);
+  const tgUrl = 'https://t.me/share/url?url=' + encodeURIComponent(utm('telegram')) + '&text=' + encodeURIComponent(e.titolo);
+  const body = `<article><h1>${esc(e.titolo)}</h1><p class="meta">${esc(AUTORE)}${e.iso ? ` · <time datetime="${e.iso}">${dataIt(e.iso)}</time>` : ''}</p>${e.paragrafi.map(p => `<p>${esc(p)}</p>`).join('')}</article>` +
+    `<div class="share"><p class="meta">Ti è piaciuto? Condividilo: <a href="${esc(waUrl)}" rel="noopener">WhatsApp</a> · <a href="${esc(tgUrl)}" rel="noopener">Telegram</a></p>` +
+    `<p class="meta"><a href="/editoriali/">Altri editoriali</a> · <a href="/">Notizie, partite e classifica</a> · <a href="${TELEGRAM}" rel="noopener">Canale Telegram</a></p></div>`;
   await fs.mkdir(path.join(dir, e.slug), { recursive: true });
   await fs.writeFile(path.join(dir, e.slug, 'index.html'), shell({ title: `${e.titolo} | VoceInterista`, desc, url, body, ld }));
 }
