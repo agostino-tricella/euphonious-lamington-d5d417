@@ -72,12 +72,12 @@ li small{display:block;color:#94a3b8}`;
 
 const shell = ({ title, desc, url, body, ld }) => `<!doctype html>
 <html lang="it"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; img-src 'self' data:; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src https://gc.zgo.at; style-src 'unsafe-inline'; img-src 'self' data: https://gc.zgo.at https://spazionerazzurro.goatcounter.com; connect-src https://spazionerazzurro.goatcounter.com; base-uri 'none'; form-action 'none'">
 <title>${esc(title)}</title><meta name="description" content="${esc(desc)}"><link rel="canonical" href="${url}">
 <meta property="og:type" content="article"><meta property="og:title" content="${esc(title)}"><meta property="og:description" content="${esc(desc)}">
 <meta property="og:url" content="${url}"><meta property="og:image" content="${SITE}/assets/og-image.jpg"><meta property="og:locale" content="it_IT">
 <style>${CSS}</style>${ld ? `<script type="application/ld+json">${JSON.stringify(ld).replace(/</g, '\\u003c')}</script>` : ''}</head>
-<body><main><nav><a class="brand" href="/">VoceInterista</a> · <a href="/editoriali/">Tutti gli editoriali</a></nav>${body}</main></body></html>
+<body><main><nav><a class="brand" href="/">VoceInterista</a> · <a href="/editoriali/">Tutti gli editoriali</a></nav>${body}</main><script data-goatcounter="https://spazionerazzurro.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script></body></html>
 `;
 
 const dataIt = iso => iso ? new Date(iso + 'T12:00:00Z').toLocaleDateString('it-IT', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' }) : '';
