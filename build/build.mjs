@@ -74,7 +74,7 @@ li small{display:block;color:#94a3b8}.share{margin-top:2.5rem;padding-top:1rem;b
 const shell = ({ title, desc, url, body, ld }) => `<!doctype html>
 <html lang="it"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src https://gc.zgo.at; style-src 'unsafe-inline'; img-src 'self' data: https://gc.zgo.at https://spazionerazzurro.goatcounter.com; connect-src https://spazionerazzurro.goatcounter.com; base-uri 'none'; form-action 'none'">
-<title>${esc(title)}</title><meta name="description" content="${esc(desc)}"><link rel="canonical" href="${url}">
+<title>${esc(title)}</title><meta name="description" content="${esc(desc)}"><link rel="canonical" href="${url}"><link rel="alternate" type="application/rss+xml" title="VoceInterista - Editoriali" href="${SITE}/feed.xml">
 <meta property="og:type" content="article"><meta property="og:title" content="${esc(title)}"><meta property="og:description" content="${esc(desc)}">
 <meta property="og:url" content="${url}"><meta property="og:image" content="${SITE}/assets/og-image.jpg"><meta property="og:locale" content="it_IT">
 <style>${CSS}</style>${ld ? `<script type="application/ld+json">${JSON.stringify(ld).replace(/</g, '\\u003c')}</script>` : ''}</head>
@@ -103,7 +103,7 @@ for (const e of eds) {
   const tgUrl = 'https://t.me/share/url?url=' + encodeURIComponent(utm('telegram')) + '&text=' + encodeURIComponent(e.titolo);
   const body = `<article><h1>${esc(e.titolo)}</h1><p class="meta">${esc(AUTORE)}${e.iso ? ` · <time datetime="${e.iso}">${dataIt(e.iso)}</time>` : ''}</p>${e.paragrafi.map(p => `<p>${esc(p)}</p>`).join('')}</article>` +
     `<div class="share"><p class="meta">Ti è piaciuto? Condividilo: <a href="${esc(waUrl)}" rel="noopener">WhatsApp</a> · <a href="${esc(tgUrl)}" rel="noopener">Telegram</a></p>` +
-    `<p class="meta"><a href="/editoriali/">Altri editoriali</a> · <a href="/">Notizie, partite e classifica</a> · <a href="${TELEGRAM}" rel="noopener">Canale Telegram</a></p></div>`;
+    `<p class="meta"><a href="/editoriali/">Altri editoriali</a> · <a href="/">Notizie, partite e classifica</a> · <a href="${TELEGRAM}" rel="noopener">Canale Telegram</a> · <a href="/feed.xml">RSS</a></p></div>`;
   await fs.mkdir(path.join(dir, e.slug), { recursive: true });
   await fs.writeFile(path.join(dir, e.slug, 'index.html'), shell({ title: `${e.titolo} | VoceInterista`, desc, url, body, ld }));
 }
@@ -119,4 +119,33 @@ const urls = [{ loc: `${SITE}/`, lastmod: eds.find(e => e.iso)?.iso }, { loc: `$
 await fs.writeFile(path.join(ROOT, 'sitemap.xml'),
   `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.map(u => `  <url><loc>${u.loc}</loc>${u.lastmod ? `<lastmod>${u.lastmod}</lastmod>` : ''}</url>`).join('\n')}\n</urlset>\n`);
 
-console.log(`OK: ${eds.length} editoriali, archivio e sitemap generati.`);
+// ---- Feed RSS (ultimi 30 editoriali, con estratto del primo paragrafo)
+// Date deterministiche (nessun "adesso"): il file cambia solo quando cambia un editoriale, cosi' la build non crea commit inutili.
+const FEED_MAX = 30;
+const rfc822 = iso => new Date(iso + 'T07:00:00Z').toUTCString();
+const estratto = t => t.length > 400 ? t.slice(0, 400).replace(/\s+\S*$/, '') + '…' : t;
+const ultimaData = eds.find(e => e.iso)?.iso;
+const feedItems = eds.slice(0, FEED_MAX).map(e => {
+  const link = `${SITE}/editoriali/${e.slug}/`;
+  return `    <item>
+      <title>${esc(e.titolo)}</title>
+      <link>${link}</link>
+      <guid isPermaLink="true">${link}</guid>
+${e.iso ? `      <pubDate>${rfc822(e.iso)}</pubDate>\n` : ''}      <description>${esc(estratto(e.paragrafi[0]))}</description>
+    </item>`;
+}).join('\n');
+await fs.writeFile(path.join(ROOT, 'feed.xml'),
+  `<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+  <channel>
+    <title>VoceInterista – Editoriali</title>
+    <link>${SITE}/</link>
+    <description>L'editoriale quotidiano del tifoso sull'Inter.</description>
+    <language>it</language>
+${ultimaData ? `    <lastBuildDate>${rfc822(ultimaData)}</lastBuildDate>\n` : ''}    <atom:link href="${SITE}/feed.xml" rel="self" type="application/rss+xml"/>
+${feedItems}
+  </channel>
+</rss>
+`);
+
+console.log(`OK: ${eds.length} editoriali, archivio, sitemap e feed RSS generati.`);
