@@ -4,7 +4,7 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
-    paths: ['build/**']
+    paths: ['build/**', 'index.html']
 permissions:
   contents: write
 jobs:
@@ -15,10 +15,11 @@ jobs:
       - uses: actions/setup-node@v4
         with: { node-version: 20 }
       - run: npm install --prefix build
+      - name: CSS Tailwind
+        run: npx --yes tailwindcss@3.4.17 -c build/tailwind.config.js -i build/tailwind.input.css -o assets/tailwind.css --minify
       - run: SITE_ROOT=. node build/build.mjs
       - name: Commit se cambia qualcosa
         run: |
           git config user.name "build-bot"; git config user.email "build-bot@users.noreply.github.com"
-          git add editoriali sitemap.xml
-          git diff --cached --quiet || (git commit -m "Aggiorna editoriali statici" && git push)
- 
+          git add editoriali sitemap.xml assets/tailwind.css
+          git diff --cached --quiet || (git commit -m "Aggiorna editoriali statici e CSS" && git push)
