@@ -52,29 +52,23 @@
         "url": "https://www.voceinterista.it/",
         "name": "VoceInterista",
         "description": "Spazio indipendente e libero da pubblicità dedicato all'Inter, con editoriale quotidiano, notizie, partite, classifica e archivio storico.",
-        "inLanguage": ["it", "en"]
+        "inLanguage": [
+          "it",
+          "en"
+        ],
+        "publisher": {
+          "@id": "https://www.voceinterista.it/#organization"
+        }
       },
       {
-        "@type": "NewsArticle",
-        "@id": "https://www.voceinterista.it/#editoriale",
-        "mainEntityOfPage": {
-          "@type": "WebPage",
-          "@id": "https://www.voceinterista.it/"
-        },
-        "headline": "VoceInterista | Editoriale Quotidiano sull'Inter",
-        "author": {
-          "@type": "Person",
-          "name": "Agostino Tricella"
-        },
-        "publisher": {
-          "@type": "Organization",
-          "name": "VoceInterista",
-          "logo": {
-            "@type": "ImageObject",
-            "url": "https://www.voceinterista.it/assets/og-image.jpg"
-          }
-        },
-        "inLanguage": "it"
+        "@type": "Organization",
+        "@id": "https://www.voceinterista.it/#organization",
+        "name": "VoceInterista",
+        "url": "https://www.voceinterista.it/",
+        "logo": {
+          "@type": "ImageObject",
+          "url": "https://www.voceinterista.it/assets/og-image.jpg"
+        }
       }
     ]
   }
@@ -88,6 +82,7 @@
 
   <style>
     :focus-visible { outline: 2px solid #facc15; outline-offset: 2px; }
+    #main-content:focus { outline: none; }
     @media (prefers-reduced-motion: reduce) {
       *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
     }
@@ -104,7 +99,7 @@
   </style>
 </head>
 <body class="bg-slate-950 text-slate-100 min-h-screen flex flex-col font-sans selection:bg-yellow-500 selection:text-slate-950">
-  <a href="#main-content" class="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-[100] focus:bg-yellow-500 focus:text-slate-950 focus:px-3 focus:py-2 focus:rounded-lg focus:font-bold">Vai al contenuto</a>
+  <a href="#main-content" onclick="event.preventDefault();var m=document.getElementById('main-content');m.focus();m.scrollIntoView();" class="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-[100] focus:bg-yellow-500 focus:text-slate-950 focus:px-3 focus:py-2 focus:rounded-lg focus:font-bold">Vai al contenuto</a>
   <noscript><p style="padding:1rem;text-align:center">VoceInterista richiede JavaScript per le sezioni dinamiche. <a href="/editoriali/" style="text-decoration:underline">Leggi gli editoriali</a>.</p></noscript>
 
   <!-- Header -->
@@ -150,7 +145,7 @@
   </header>
 
   <!-- Contenuto Principale -->
-  <main id="main-content" class="max-w-6xl mx-auto px-4 py-8 flex-1 w-full">
+  <main id="main-content" tabindex="-1" class="max-w-6xl mx-auto px-4 py-8 flex-1 w-full">
 
     <!-- SEZIONE 1: EDITORIALE & ARCHIVIO -->
     <section id="section-editoriale" role="tabpanel" aria-labelledby="tab-editoriale" class="tab-content">
@@ -1071,7 +1066,7 @@
       filtraStoria();
     }
 
-    function switchTab(tabId) {
+    function switchTab(tabId, aggiornaUrl = true) {
       document.querySelectorAll('.tab-content').forEach(el => el.classList.add('hidden'));
       document.querySelectorAll('.nav-btn').forEach(btn => {
         btn.classList.remove('bg-blue-700', 'text-white', 'shadow');
@@ -1088,6 +1083,50 @@
         btn.setAttribute('aria-selected', 'true');
         btn.tabIndex = 0;
       }
+      if (aggiornaUrl) {
+        aggiornaUrlTab(tabId);
+        window.scrollTo({ top: 0 });
+      }
+    }
+
+    const TAB_CON_URL = /^\/(news|partite|risultati|storia)$/;
+
+    function hashCorrente() {
+      return decodeURIComponent(window.location.hash || '').replace(/^#/, '').trim().toLowerCase();
+    }
+
+    // Tab nell'URL: #/news, #/partite, #/risultati, #/storia. L'editoriale resta '#' o '#slug'.
+    function aggiornaUrlTab(tabId) {
+      const base = window.location.pathname + window.location.search;
+      let nuovo = base;
+      if (tabId !== 'editoriale') {
+        nuovo = base + '#/' + tabId;
+      } else if (currentEditorialeIndex > 0 && listaEditoriali[currentEditorialeIndex]) {
+        nuovo = base + '#' + creaSlugEditoriale(listaEditoriali[currentEditorialeIndex]);
+      }
+      const attuale = base + window.location.hash;
+      if (attuale === nuovo || (nuovo === base && window.location.hash === '')) return;
+      try { history.pushState(null, '', nuovo); } catch (e) {}
+    }
+
+    function applicaHashCorrente() {
+      const raw = hashCorrente();
+      const m = raw.match(TAB_CON_URL);
+      if (m) { switchTab(m[1], false); return; }
+      const idx = trovaIndiceDaHash();
+      if (idx >= 0) {
+        switchTab('editoriale', false);
+        if (idx !== currentEditorialeIndex) mostraEditoriale(idx, false);
+      } else if (!raw) {
+        switchTab('editoriale', false);
+        if (listaEditoriali.length > 0 && currentEditorialeIndex !== 0) mostraEditoriale(0, false);
+      }
+      // altri hash (es. ancore) vengono ignorati
+    }
+
+    function initTabDaHash() {
+      const m = hashCorrente().match(TAB_CON_URL);
+      if (m) switchTab(m[1], false);
     }
 
     (function initTabKeyboard() {
@@ -2417,13 +2456,8 @@
       });
     })();
 
-    window.addEventListener('hashchange', () => {
-      const idx = trovaIndiceDaHash();
-      if (idx >= 0 && idx !== currentEditorialeIndex) {
-        switchTab('editoriale');
-        mostraEditoriale(idx, false);
-      }
-    });
+    window.addEventListener('hashchange', applicaHashCorrente);
+    window.addEventListener('popstate', applicaHashCorrente);
 
     try {
       const savedLang = localStorage.getItem('sn_lang');
@@ -2438,6 +2472,7 @@
       if (a && safe) { a.href = safe; a.style.display = ''; }
     })();
 
+    initTabDaHash();
     renderHistory(datiStorici);
     caricaDaCacheLocale();
     sincronizzaConGoogle();
