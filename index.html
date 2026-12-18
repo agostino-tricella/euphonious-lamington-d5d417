@@ -1194,11 +1194,31 @@
       return base || '';
     }
 
-    function getUrlEditorialeAttivo() {
-      const ed = listaEditoriali[currentEditorialeIndex] || listaEditoriali[0];
-      const baseUrl = window.location.origin + window.location.pathname;
+    // slug -> true/false: esiste la pagina statica generata dalla build? (appena pubblicato: ancora no)
+    const staticDisponibile = {};
+
+    function verificaPaginaStatica(ed) {
       const slug = creaSlugEditoriale(ed);
-      return slug ? `${baseUrl}#${slug}` : window.location.href;
+      if (!slug || slug in staticDisponibile) return;
+      staticDisponibile[slug] = false;
+      try {
+        fetch('/editoriali/' + slug + '/', { method: 'HEAD', cache: 'no-store' })
+          .then(r => { staticDisponibile[slug] = r.ok; })
+          .catch(() => {});
+      } catch (e) {}
+    }
+
+    // Link da condividere: pagina statica (anteprima corretta) se esiste, altrimenti il link con #slug.
+    // 'sorgente' aggiunge i parametri UTM per vedere in GoatCounter da dove arrivano i lettori.
+    function getUrlEditorialeAttivo(sorgente) {
+      const ed = listaEditoriali[currentEditorialeIndex] || listaEditoriali[0];
+      const slug = creaSlugEditoriale(ed);
+      const qs = sorgente ? '?utm_source=' + sorgente + '&utm_medium=social&utm_campaign=editoriale' : '';
+      if (slug && staticDisponibile[slug] === true) {
+        return window.location.origin + '/editoriali/' + slug + '/' + qs;
+      }
+      const baseUrl = window.location.origin + window.location.pathname;
+      return slug ? `${baseUrl}${qs}#${slug}` : window.location.href;
     }
 
     function trovaIndiceDaHash() {
@@ -1207,26 +1227,26 @@
       return listaEditoriali.findIndex(ed => creaSlugEditoriale(ed) === rawHash);
     }
 
-    function getShareText() {
+    function getShareText(sorgente) {
       const ed = listaEditoriali[currentEditorialeIndex] || listaEditoriali[0] || {};
       const titolo = ed.titolo || "Editoriale su VoceInterista";
-      return encodeURIComponent('"' + titolo + '" - VoceInterista: ' + getUrlEditorialeAttivo());
+      return encodeURIComponent('"' + titolo + '" - VoceInterista: ' + getUrlEditorialeAttivo(sorgente));
     }
 
     function condividiWhatsApp() {
-      window.open('https://api.whatsapp.com/send?text=' + getShareText(), '_blank', 'noopener,noreferrer');
+      window.open('https://api.whatsapp.com/send?text=' + getShareText('whatsapp'), '_blank', 'noopener,noreferrer');
     }
 
     function condividiTelegram() {
       const ed = listaEditoriali[currentEditorialeIndex] || listaEditoriali[0] || {};
       const titolo = encodeURIComponent(ed.titolo || "VoceInterista");
-      const url = encodeURIComponent(getUrlEditorialeAttivo());
+      const url = encodeURIComponent(getUrlEditorialeAttivo('telegram'));
       window.open('https://t.me/share/url?url=' + url + '&text=' + titolo, '_blank', 'noopener,noreferrer');
     }
 
     function copiaLink() {
       const t = i18n[currentLang] || i18n.it;
-      const testoConLink = '"' + ((listaEditoriali[currentEditorialeIndex] || listaEditoriali[0] || {}).titolo || "VoceInterista") + '" - VoceInterista: ' + getUrlEditorialeAttivo();
+      const testoConLink = '"' + ((listaEditoriali[currentEditorialeIndex] || listaEditoriali[0] || {}).titolo || "VoceInterista") + '" - VoceInterista: ' + getUrlEditorialeAttivo('copia');
       if (navigator.clipboard) {
         navigator.clipboard.writeText(testoConLink).then(() => {
           const txt = document.getElementById('btn-copia-txt');
@@ -1295,6 +1315,7 @@
       currentEditorialeIndex = indice;
       const t = i18n[currentLang] || i18n.it;
       const ed = listaEditoriali[indice];
+      verificaPaginaStatica(ed);
 
       if (aggiornaUrl) {
         const slug = creaSlugEditoriale(ed);
