@@ -4,7 +4,7 @@ import fs from 'node:fs/promises';
 import path from 'node:path';
 import Papa from 'papaparse';
 
-const SITE = 'https://voceinterista.it';
+const SITE = 'https://www.voceinterista.it';
 const CSV = process.env.EDITORIALI_CSV_URL ||
   'https://docs.google.com/spreadsheets/d/e/2PACX-1vSn62RF4Iy-127UzyzGKApuvB8EjgE2O7k8zvv52EqHNfE-ph7FwbPb1xTQOBJEw_4bWo1zbOi0iDyx/pub?gid=1103162255&single=true&output=csv';
 const ROOT = process.env.SITE_ROOT || '.';
