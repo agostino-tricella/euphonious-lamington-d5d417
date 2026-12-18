@@ -59,7 +59,9 @@ function normalizza(rows) {
     if (!slug) continue;
     for (let i = 2; usati.has(slug); i++) slug = `${slugify(titolo)}-${i}`;
     usati.add(slug);
-    out.push({ titolo, dataRaw, iso: isoDate(dataRaw), paragrafi, slug });
+    out.push({ titolo, dataRaw, iso: isoDate(dataRaw), paragrafi, slug,
+      titoloSeo: col(r, 'titolo_seo', 'titolo seo', 'seo_title'),
+      descrSeo: col(r, 'descrizione_seo', 'descrizione seo', 'seo_description') });
   }
   // piu' recente per primo; senza data valida in coda (stessa logica del sito)
   return out.map((e, i) => ({ e, i })).sort((a, b) =>
@@ -91,7 +93,7 @@ await fs.rm(dir, { recursive: true, force: true });
 
 for (const e of eds) {
   const url = `${SITE}/editoriali/${e.slug}/`;
-  const desc = e.paragrafi[0].slice(0, 155).replace(/\s+\S*$/, '') + '…';
+  const desc = e.descrSeo || (e.paragrafi[0].slice(0, 155).replace(/\s+\S*$/, '') + '…');
   const ld = {
     '@context': 'https://schema.org', '@type': 'NewsArticle', headline: e.titolo.slice(0, 110), inLanguage: 'it',
     mainEntityOfPage: url, author: { '@type': 'Organization', name: AUTORE },
@@ -105,7 +107,7 @@ for (const e of eds) {
     `<div class="share"><p class="meta">Ti è piaciuto? Condividilo: <a href="${esc(waUrl)}" rel="noopener">WhatsApp</a> · <a href="${esc(tgUrl)}" rel="noopener">Telegram</a></p>` +
     `<p class="meta"><a href="/editoriali/">Altri editoriali</a> · <a href="/">Notizie, partite e classifica</a> · <a href="${TELEGRAM}" rel="noopener">Canale Telegram</a> · <a href="/feed.xml">RSS</a></p></div>`;
   await fs.mkdir(path.join(dir, e.slug), { recursive: true });
-  await fs.writeFile(path.join(dir, e.slug, 'index.html'), shell({ title: `${e.titolo} | VoceInterista`, desc, url, body, ld }));
+  await fs.writeFile(path.join(dir, e.slug, 'index.html'), shell({ title: `${e.titoloSeo || e.titolo} | VoceInterista`, desc, url, body, ld }));
 }
 
 const lista = eds.map(e => `<li><a href="/editoriali/${e.slug}/">${esc(e.titolo)}</a>${e.iso ? `<small>${dataIt(e.iso)}</small>` : ''}</li>`).join('');
@@ -147,5 +149,61 @@ ${feedItems}
   </channel>
 </rss>
 `);
+
+// ---- Pubblicazione automatica sul canale Telegram (solo se TELEGRAM_BOT_TOKEN e TELEGRAM_CHAT_ID sono impostati)
+// - primo avvio: segna gli editoriali esistenti come gia' pubblicati (nessuna raffica sul canale)
+// - posta solo editoriali recenti (ultimi 3 giorni), al massimo 3 per build, dal piu' vecchio al piu' nuovo
+// - posta solo quando la pagina e' gia' online (cosi' l'anteprima del link funziona); altrimenti riprova alla build successiva
+// - TELEGRAM_DRY_RUN=1: mostra cosa pubblicherebbe senza inviare nulla
+const TG_TOKEN = process.env.TELEGRAM_BOT_TOKEN;
+const TG_CHAT = process.env.TELEGRAM_CHAT_ID;
+const TG_DRY = process.env.TELEGRAM_DRY_RUN === '1';
+const TG_STATO = path.join(ROOT, 'build', 'telegram-posted.json');
+const escTg = t => String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+
+async function pubblicaSuTelegram(lista) {
+  if (!TG_DRY && !(TG_TOKEN && TG_CHAT)) return;
+  let stato = null;
+  try { stato = JSON.parse(await fs.readFile(TG_STATO, 'utf8')); } catch {}
+  if (!stato) {
+    if (TG_DRY) { console.log('Telegram (prova): primo avvio, non pubblicherei nulla.'); return; }
+    await fs.mkdir(path.dirname(TG_STATO), { recursive: true });
+    await fs.writeFile(TG_STATO, JSON.stringify({ posted: lista.map(e => e.slug) }, null, 2) + '\n');
+    console.log(`Telegram: primo avvio, ${lista.length} editoriali esistenti segnati come gia' pubblicati.`);
+    return;
+  }
+  const posted = new Set(stato.posted || []);
+  const limite = Date.now() - 3 * 24 * 3600 * 1000;
+  const candidati = lista
+    .filter(e => !posted.has(e.slug) && e.iso && Date.parse(e.iso + 'T23:59:59Z') >= limite)
+    .reverse().slice(0, 3);
+  if (!candidati.length) { console.log('Telegram: nessun nuovo editoriale da pubblicare.'); return; }
+
+  for (const e of candidati) {
+    const url = `${SITE}/editoriali/${e.slug}/`;
+    if (!TG_DRY) {
+      try {
+        const h = await fetch(url, { method: 'HEAD', signal: AbortSignal.timeout(10000) });
+        if (!h.ok) { console.log(`Telegram: ${e.slug} non ancora online, riprovo alla prossima build.`); continue; }
+      } catch { console.log(`Telegram: ${e.slug} non raggiungibile, riprovo alla prossima build.`); continue; }
+    }
+    const brano = e.paragrafi[0].length > 280 ? e.paragrafi[0].slice(0, 280).replace(/\s+\S*$/, '') + '…' : e.paragrafi[0];
+    const link = `${url}?utm_source=canale_telegram&utm_medium=social&utm_campaign=editoriale`;
+    const testo = `<b>${escTg(e.titolo)}</b>\n\n${escTg(brano)}\n\n<a href="${escTg(link)}">Leggi l'editoriale</a>`;
+    if (TG_DRY) { console.log('[PROVA] avrei pubblicato:\n' + testo + '\n'); continue; }
+    try {
+      const r = await fetch(`https://api.telegram.org/bot${TG_TOKEN}/sendMessage`, {
+        method: 'POST', headers: { 'Content-Type': 'application/json' }, signal: AbortSignal.timeout(15000),
+        body: JSON.stringify({ chat_id: TG_CHAT, text: testo, parse_mode: 'HTML' })
+      });
+      const j = await r.json().catch(() => ({}));
+      if (!r.ok || !j.ok) { console.log(`Telegram: invio fallito per ${e.slug} (HTTP ${r.status}: ${j.description || 'errore'})`); continue; }
+      posted.add(e.slug);
+      console.log(`Telegram: pubblicato "${e.titolo}"`);
+    } catch { console.log(`Telegram: invio non riuscito per ${e.slug} (errore di rete)`); }
+  }
+  if (!TG_DRY) await fs.writeFile(TG_STATO, JSON.stringify({ posted: [...posted] }, null, 2) + '\n');
+}
+await pubblicaSuTelegram(eds);
 
 console.log(`OK: ${eds.length} editoriali, archivio, sitemap e feed RSS generati.`);
