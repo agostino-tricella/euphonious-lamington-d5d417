@@ -7,6 +7,9 @@ on:
     paths: ['build/**', 'index.html']
 permissions:
   contents: write
+concurrency:
+  group: build
+  cancel-in-progress: false
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -17,9 +20,14 @@ jobs:
       - run: npm install --prefix build
       - name: CSS Tailwind
         run: npx --yes tailwindcss@3.4.17 -c build/tailwind.config.js -i build/tailwind.input.css -o assets/tailwind.css --minify
-      - run: SITE_ROOT=. node build/build.mjs
+      - name: Pagine statiche, feed e canale Telegram
+        run: SITE_ROOT=. node build/build.mjs
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
       - name: Commit se cambia qualcosa
         run: |
           git config user.name "build-bot"; git config user.email "build-bot@users.noreply.github.com"
           git add editoriali sitemap.xml feed.xml assets/tailwind.css
-          git diff --cached --quiet || (git commit -m "Aggiorna editoriali statici e CSS" && git push)
+          if [ -f build/telegram-posted.json ]; then git add build/telegram-posted.json; fi
+          git diff --cached --quiet || (git commit -m "Aggiorna editoriali statici e CSS" && git pull --rebase && git push)
