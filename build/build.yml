@@ -1,0 +1,40 @@
+name: Genera pagine statiche
+on:
+  schedule: [{ cron: '15 * * * *' }]   # rete di sicurezza: ogni ora (GitHub puo' ritardarlo)
+  workflow_dispatch:                   # avviabile a mano o dallo script del foglio Google
+  push:
+    branches: [main]
+    paths: ['build/**', 'index.html', 'privacy.html']
+permissions:
+  contents: write
+concurrency:
+  group: build
+  cancel-in-progress: false
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 20 }
+      - run: npm install --prefix build
+      - name: CSS Tailwind
+        run: npx --yes tailwindcss@3.4.17 -c build/tailwind.config.js -i build/tailwind.input.css -o assets/tailwind.css --minify
+      - name: Pagine statiche e feed
+        run: SITE_ROOT=. node build/build.mjs
+      - name: Pubblica le pagine
+        run: |
+          git config user.name "build-bot"; git config user.email "build-bot@users.noreply.github.com"
+          git add editoriali sitemap.xml feed.xml assets/tailwind.css
+          git diff --cached --quiet || (git commit -m "Aggiorna editoriali statici e CSS" && git pull --rebase && git push)
+      - name: Canale Telegram (attende che le pagine siano online)
+        run: SITE_ROOT=. node build/build.mjs --telegram
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+      - name: Salva stato Telegram
+        run: |
+          git config user.name "build-bot"; git config user.email "build-bot@users.noreply.github.com"
+          git add editoriali sitemap.xml feed.xml assets/tailwind.css
+          if [ -f build/telegram-posted.json ]; then git add build/telegram-posted.json; fi
+          git diff --cached --quiet || (git commit -m "Aggiorna stato Telegram" && git pull --rebase && git push)
