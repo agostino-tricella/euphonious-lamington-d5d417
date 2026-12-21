@@ -154,14 +154,30 @@ ${feedItems}
 // - primo avvio: segna gli editoriali esistenti come gia' pubblicati (nessuna raffica sul canale)
 // - posta solo editoriali recenti (ultimi 3 giorni), al massimo 3 per build, dal piu' vecchio al piu' nuovo
 // - posta solo quando la pagina e' gia' online (cosi' l'anteprima del link funziona); altrimenti riprova alla build successiva
+// - con --telegram aspetta (fino a 8 minuti) che la pagina sia online, poi posta nello stesso giro
 // - TELEGRAM_DRY_RUN=1: mostra cosa pubblicherebbe senza inviare nulla
 const TG_TOKEN = process.env.TELEGRAM_BOT_TOKEN;
 const TG_CHAT = process.env.TELEGRAM_CHAT_ID;
 const TG_DRY = process.env.TELEGRAM_DRY_RUN === '1';
 const TG_STATO = path.join(ROOT, 'build', 'telegram-posted.json');
 const escTg = t => String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+const TG_WAIT_MS = +process.env.TELEGRAM_WAIT_MS || 8 * 60 * 1000;   // quanto aspettare che la pagina vada online
+const TG_POLL_MS = +process.env.TELEGRAM_POLL_MS || 20000;
 
-async function pubblicaSuTelegram(lista) {
+// true appena la pagina risponde 200 (con maxMs > 0 riprova ogni TG_POLL_MS fino al limite)
+async function attendiOnline(url, maxMs) {
+  const fine = Date.now() + maxMs;
+  for (;;) {
+    try {
+      const h = await fetch(`${url}?_=${Date.now()}`, { method: 'HEAD', signal: AbortSignal.timeout(10000) });
+      if (h.ok) return true;
+    } catch {}
+    if (Date.now() >= fine) return false;
+    await new Promise(r => setTimeout(r, TG_POLL_MS));
+  }
+}
+
+async function pubblicaSuTelegram(lista, attendi = false) {
   if (!TG_DRY && !(TG_TOKEN && TG_CHAT)) return;
   let stato = null;
   try { stato = JSON.parse(await fs.readFile(TG_STATO, 'utf8')); } catch {}
@@ -181,11 +197,9 @@ async function pubblicaSuTelegram(lista) {
 
   for (const e of candidati) {
     const url = `${SITE}/editoriali/${e.slug}/`;
-    if (!TG_DRY) {
-      try {
-        const h = await fetch(url, { method: 'HEAD', signal: AbortSignal.timeout(10000) });
-        if (!h.ok) { console.log(`Telegram: ${e.slug} non ancora online, riprovo alla prossima build.`); continue; }
-      } catch { console.log(`Telegram: ${e.slug} non raggiungibile, riprovo alla prossima build.`); continue; }
+    if (!TG_DRY && !(await attendiOnline(url, attendi ? TG_WAIT_MS : 0))) {
+      console.log(`Telegram: ${e.slug} non ancora online, riprovo alla prossima build.`);
+      continue;
     }
     const brano = e.paragrafi[0].length > 280 ? e.paragrafi[0].slice(0, 280).replace(/\s+\S*$/, '') + '…' : e.paragrafi[0];
     const link = `${url}?utm_source=canale_telegram&utm_medium=social&utm_campaign=editoriale`;
@@ -204,6 +218,7 @@ async function pubblicaSuTelegram(lista) {
   }
   if (!TG_DRY) await fs.writeFile(TG_STATO, JSON.stringify({ posted: [...posted] }, null, 2) + '\n');
 }
-await pubblicaSuTelegram(eds);
+// Si esegue con `node build.mjs --telegram`, dopo che le pagine sono state pubblicate (vedi workflow)
+if (process.argv.includes('--telegram')) await pubblicaSuTelegram(eds, true);
 
 console.log(`OK: ${eds.length} editoriali, archivio, sitemap e feed RSS generati.`);
