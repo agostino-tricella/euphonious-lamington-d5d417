@@ -71,7 +71,7 @@ function normalizza(rows) {
 const CSS = `:root{color-scheme:dark}*{box-sizing:border-box}body{margin:0;background:#020617;color:#e2e8f0;font:18px/1.7 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
 main{max-width:46rem;margin:0 auto;padding:2rem 1.25rem 4rem}a{color:#facc15}h1{font-size:2rem;line-height:1.2;margin:.5rem 0 1rem}
 .meta{color:#94a3b8;font-size:.9rem}nav a,.brand{font-weight:700;text-decoration:none}.brand{color:#fff}ul{padding:0;list-style:none}li{margin:0 0 1.1rem}
-li small{display:block;color:#94a3b8}.share{margin-top:2.5rem;padding-top:1rem;border-top:1px solid #1e293b}`;
+li small{display:block;color:#94a3b8}.share{margin-top:2.5rem;padding-top:1rem;border-top:1px solid #1e293b}.nav-ed{display:flex;gap:1rem;justify-content:space-between;margin-top:2rem}.nav-ed a{display:block;max-width:48%;text-decoration:none;line-height:1.4}.nav-ed small{display:block;color:#94a3b8}.ultimi h2{font-size:1.1rem;margin:2rem 0 .75rem}`;
 
 const shell = ({ title, desc, url, body, ld }) => `<!doctype html>
 <html lang="it"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
@@ -91,7 +91,7 @@ if (!eds.length) throw new Error('Nessun editoriale valido nel foglio: build int
 const dir = path.join(ROOT, 'editoriali');
 await fs.rm(dir, { recursive: true, force: true });
 
-for (const e of eds) {
+for (const [i, e] of eds.entries()) {
   const url = `${SITE}/editoriali/${e.slug}/`;
   const desc = e.descrSeo || (e.paragrafi[0].slice(0, 155).replace(/\s+\S*$/, '') + '…');
   const ld = {
@@ -100,12 +100,22 @@ for (const e of eds) {
     publisher: { '@type': 'Organization', name: 'VoceInterista', logo: { '@type': 'ImageObject', url: `${SITE}/assets/og-image.jpg` } },
     image: [`${SITE}/assets/og-image.jpg`], ...(e.iso && { datePublished: e.iso, dateModified: e.iso })
   };
+  // più recente = eds[i-1], meno recente = eds[i+1] (la lista è ordinata dal più nuovo)
+  const piu = eds[i - 1], meno = eds[i + 1];
+  const navEd = (piu || meno) ? `<nav class="nav-ed" aria-label="Altri editoriali">` +
+    (meno ? `<a href="/editoriali/${meno.slug}/" rel="prev"><small>← Precedente</small>${esc(meno.titolo)}</a>` : '<span></span>') +
+    (piu ? `<a href="/editoriali/${piu.slug}/" rel="next" style="text-align:right"><small>Successivo →</small>${esc(piu.titolo)}</a>` : '<span></span>') +
+    `</nav>` : '';
+  const ultimi = eds.filter(x => x.slug !== e.slug).slice(0, 5);
+  const ultimiHtml = ultimi.length ? `<section class="ultimi"><h2>Gli ultimi editoriali</h2><ul>` +
+    ultimi.map(x => `<li><a href="/editoriali/${x.slug}/">${esc(x.titolo)}</a>${x.iso ? `<small>${dataIt(x.iso)}</small>` : ''}</li>`).join('') +
+    `</ul></section>` : '';
   const utm = fonte => `${url}?utm_source=${fonte}&utm_medium=social&utm_campaign=editoriale`;
   const waUrl = 'https://api.whatsapp.com/send?text=' + encodeURIComponent(`"${e.titolo}" - VoceInterista: ${utm('whatsapp')}`);
   const tgUrl = 'https://t.me/share/url?url=' + encodeURIComponent(utm('telegram')) + '&text=' + encodeURIComponent(e.titolo);
   const body = `<article><h1>${esc(e.titolo)}</h1><p class="meta">${esc(AUTORE)}${e.iso ? ` · <time datetime="${e.iso}">${dataIt(e.iso)}</time>` : ''}</p>${e.paragrafi.map(p => `<p>${esc(p)}</p>`).join('')}</article>` +
     `<div class="share"><p class="meta">Ti è piaciuto? Condividilo: <a href="${esc(waUrl)}" rel="noopener">WhatsApp</a> · <a href="${esc(tgUrl)}" rel="noopener">Telegram</a></p>` +
-    `<p class="meta"><a href="/editoriali/">Altri editoriali</a> · <a href="/">Notizie, partite e classifica</a> · <a href="${TELEGRAM}" rel="noopener">Canale Telegram</a> · <a href="/feed.xml">RSS</a></p></div>`;
+    `<p class="meta"><a href="/editoriali/">Altri editoriali</a> · <a href="/">Notizie, partite e classifica</a> · <a href="${TELEGRAM}" rel="noopener">Canale Telegram</a> · <a href="/feed.xml">RSS</a></p></div>` + navEd + ultimiHtml;
   await fs.mkdir(path.join(dir, e.slug), { recursive: true });
   await fs.writeFile(path.join(dir, e.slug, 'index.html'), shell({ title: `${e.titoloSeo || e.titolo} | VoceInterista`, desc, url, body, ld }));
 }
