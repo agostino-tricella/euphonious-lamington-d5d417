@@ -2,24 +2,26 @@
 <html lang="it">
 <head>
   <meta charset="UTF-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Privacy &amp; Cookie Policy | VoceInterista</title>
-  <meta name="description" content="Informativa su privacy, cookie, statistiche e servizi tecnici utilizzati da VoceInterista.">
+  <meta name="description" content="Informativa su privacy, cookie, statistiche, commenti e servizi tecnici utilizzati da VoceInterista.">
   <meta name="robots" content="index, follow">
   <meta name="theme-color" content="#00133e">
   <link rel="canonical" href="https://www.voceinterista.it/privacy.html">
-  <script src="https://cdn.tailwindcss.com"></script>
-  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet" media="print" onload="this.media='all'">
+  <link rel="stylesheet" href="assets/tailwind.css">
+  <link rel="stylesheet" href="assets/vendor/fontawesome/css/all.min.css">
   <style>
     .bg-inter-blue { background-color: #00133e; }
     .bg-inter-card { background-color: #0b1a30; }
+    :focus-visible { outline: 2px solid #facc15; outline-offset: 2px; }
   </style>
 </head>
 <body class="bg-slate-950 text-slate-100 min-h-screen flex flex-col font-sans selection:bg-yellow-500 selection:text-slate-950">
 
   <header class="bg-inter-blue border-b border-blue-900 shadow-lg">
     <div class="max-w-4xl mx-auto px-4 py-4 flex flex-wrap items-center justify-between gap-4">
-      <a href="index.html" class="flex items-center gap-3 group">
+      <a href="/" class="flex items-center gap-3 group">
         <div class="w-10 h-10 rounded-full bg-blue-600 border-2 border-yellow-500 flex items-center justify-center font-black text-white text-lg tracking-wider shadow">
           IM
         </div>
@@ -29,8 +31,8 @@
         </div>
       </a>
 
-      <a href="index.html" class="inline-flex items-center gap-2 bg-slate-900/70 hover:bg-slate-800 text-slate-200 border border-blue-900/60 px-3.5 py-2 rounded-xl text-xs font-semibold transition">
-        <i class="fa-solid fa-arrow-left text-yellow-500"></i> Torna al sito
+      <a href="/" class="inline-flex items-center gap-2 bg-slate-900/70 hover:bg-slate-800 text-slate-200 border border-blue-900/60 px-3.5 py-2 rounded-xl text-xs font-semibold transition">
+        <i aria-hidden="true" class="fa-solid fa-arrow-left text-yellow-500"></i> Torna al sito
       </a>
     </div>
   </header>
@@ -40,68 +42,94 @@
       <div class="border-b border-slate-800 pb-4 space-y-2">
         <p class="text-xs font-semibold uppercase tracking-widest text-yellow-500">Trasparenza e dati tecnici</p>
         <h1 class="text-2xl md:text-3xl font-extrabold text-white">Informativa Privacy &amp; Cookie</h1>
-        <p class="text-xs text-slate-400">Ultimo aggiornamento: 1 dicembre 2026</p>
+        <p class="text-xs text-slate-400">Ultimo aggiornamento: 21 dicembre 2026</p>
       </div>
 
       <section class="space-y-2 text-sm text-slate-300 leading-relaxed">
-        <h2 class="text-lg font-bold text-white">1. Titolare del progetto e contatti</h2>
+        <h2 class="text-lg font-bold text-white">1. Titolare del trattamento e contatti</h2>
         <p>
-          <strong>VoceInterista</strong> (<span class="text-blue-300">https://www.voceinterista.it/</span>) è un progetto editoriale indipendente, privo di pubblicità e senza finalità commerciali dirette, gestito da <strong>Agostino Tricella</strong>.
+          <strong>VoceInterista</strong> (<span class="text-blue-300">https://www.voceinterista.it/</span>) è un progetto editoriale indipendente, privo di pubblicità e senza finalità commerciali dirette, gestito da <strong>Agostino Tricella</strong>, titolare del trattamento dei dati descritti in questa informativa.
         </p>
         <p>
-          Per qualsiasi chiarimento relativo a questa informativa o alle segnalazioni sul sito è possibile scrivere a: <span class="text-yellow-400 font-medium">atricella68@gmail.com</span>.
+          Per qualsiasi chiarimento o richiesta relativa ai tuoi dati puoi scrivere a: <span class="text-yellow-400 font-medium">atricella68@gmail.com</span>.
         </p>
       </section>
 
       <section class="space-y-2 text-sm text-slate-300 leading-relaxed">
-        <h2 class="text-lg font-bold text-white">2. Cookie, localStorage e assenza di profilazione</h2>
+        <h2 class="text-lg font-bold text-white">2. Cookie e memoria del browser</h2>
         <p>
-          Il sito non installa cookie di profilazione pubblicitaria né mostra banner pubblicitari. Non sono presenti moduli di registrazione o form di raccolta dati personali direttamente sul sito.
+          Il sito non installa cookie, né di profilazione né di altro tipo, e non mostra pubblicità. Non c'è registrazione e non esistono account utente.
         </p>
         <p>
-          Il browser può utilizzare la memoria locale (<code>localStorage</code>) esclusivamente per funzioni tecniche e di comodità: salvare la preferenza di lingua (<code>IT</code>/<code>EN</code>), mantenere una copia locale temporanea dei dati caricati per migliorare la resilienza in caso di rete lenta o indisponibilità temporanea, e memorizzare eventuali traduzioni già richieste per evitare chiamate ripetute.
+          Il browser usa la memoria locale (<code>localStorage</code>) solo per funzioni tecniche e di comodità: ricordare la lingua scelta (<code>IT</code>/<code>EN</code>), tenere una copia temporanea dei contenuti già caricati per funzionare anche con rete lenta o assente, e conservare le traduzioni già richieste per non ripeterle. Questi dati restano sul tuo dispositivo e non vengono inviati a noi; puoi cancellarli in qualsiasi momento svuotando i dati del sito dal browser.
+        </p>
+      </section>
+
+      <section class="space-y-2 text-sm text-slate-300 leading-relaxed">
+        <h2 class="text-lg font-bold text-white">3. Commenti agli editoriali</h2>
+        <p>
+          Sotto ogni editoriale puoi inviare un commento privato. I dati che inserisci sono: il <strong>testo del commento</strong> (obbligatorio), un <strong>nickname</strong> (facoltativo) e un <strong>indirizzo email</strong> (facoltativo, usato solo se vuoi ricevere una risposta). Insieme al commento viene indicato il titolo dell'editoriale a cui si riferisce.
+        </p>
+        <ul class="list-disc pl-5 space-y-2">
+          <li><strong>Finalità:</strong> leggere il tuo messaggio e, se hai lasciato un'email, risponderti.</li>
+          <li><strong>Base giuridica:</strong> la tua richiesta spontanea di contattare il titolare (art. 6.1.b GDPR) e, per l'email facoltativa, il tuo consenso con l'invio del modulo.</li>
+          <li><strong>Come viaggiano i dati:</strong> il modulo li invia a un servizio di Google (Google Apps Script), che li recapita per email al titolare. I commenti <strong>non vengono pubblicati</strong> sul sito.</li>
+          <li><strong>Conservazione:</strong> per il tempo necessario a gestire il messaggio; puoi chiederne la cancellazione in qualsiasi momento scrivendo all'indirizzo sopra.</li>
+        </ul>
+        <p>
+          Ti chiediamo di non inserire dati sensibili (salute, opinioni religiose o politiche, ecc.) né dati di altre persone.
         </p>
       </section>
 
       <section class="space-y-3 text-sm text-slate-300 leading-relaxed">
-        <h2 class="text-lg font-bold text-white">3. Servizi tecnici e terze parti coinvolte</h2>
+        <h2 class="text-lg font-bold text-white">4. Statistiche delle visite</h2>
         <p>
-          Pur trattandosi di un sito statico, l'erogazione delle pagine e dei contenuti comporta connessioni verso infrastrutture e servizi di terze parti:
+          Per capire in forma aggregata quante persone visitano il sito e quali pagine leggono usiamo <strong>GoatCounter</strong>, un servizio di statistiche che dichiara di non usare cookie e di non tracciare gli utenti tra siti diversi. Vengono registrati dati aggregati come pagina visitata, sito di provenienza, tipo di browser e dispositivo, dimensione dello schermo e paese. Se arrivi da un link di condivisione, anche i parametri della campagna (per esempio <code>utm_source</code>) vengono conteggiati per capire quali canali portano lettori. La base giuridica è il legittimo interesse del titolare a conoscere l'uso del sito (art. 6.1.f GDPR).
+        </p>
+      </section>
+
+      <section class="space-y-3 text-sm text-slate-300 leading-relaxed">
+        <h2 class="text-lg font-bold text-white">5. Servizi tecnici e terze parti coinvolte</h2>
+        <p>
+          Per funzionare, il sito si collega ai seguenti servizi di terze parti, che possono vedere i normali dati di connessione (indirizzo IP, data e ora, tipo di browser):
         </p>
         <ul class="list-disc pl-5 space-y-2 text-slate-300">
-          <li><strong>GitHub Pages:</strong> ospita i file statici del sito; durante la connessione il server può registrare normali log tecnici di rete (come indirizzo IP, data/ora, user-agent e risorsa richiesta) per ragioni di sicurezza e funzionamento.</li>
-          <li><strong>Google Sheets (esportazione CSV):</strong> i contenuti dinamici (editoriale, notizie, partite, classifica e risultati) vengono letti pubblicamente tramite richieste HTTP/HTTPS verso fogli Google Sheets.</li>
-          <li><strong>GoatCounter:</strong> utilizzato per statistiche aggregate e privacy-friendly sulle visite del sito senza cookie di tracciamento pubblicitario.</li>
-          <li><strong>MyMemory Translation API:</strong> quando l'utente seleziona la lingua inglese (<code>EN</code>) per l'editoriale, i testi dell'editoriale vengono inviati al servizio MyMemory per ottenere la traduzione automatica.</li>
-          <li><strong>CDN esterne (Tailwind CSS, Font Awesome, cdnjs/PapaParse):</strong> il browser scarica fogli di stile, icone e librerie da reti di distribuzione contenuti (CDN), che comportano la normale connessione di rete verso i rispettivi server.</li>
+          <li><strong>GitHub Pages:</strong> ospita i file del sito e i registri tecnici di rete necessari a sicurezza e funzionamento. <a class="underline text-yellow-400" href="https://docs.github.com/site-policy/privacy-policies/github-general-privacy-statement" rel="noopener">Informativa di GitHub</a>.</li>
+          <li><strong>Google Sheets:</strong> i contenuti dinamici (editoriali, notizie, partite, classifica, risultati) sono letti da fogli Google pubblicati. <a class="underline text-yellow-400" href="https://policies.google.com/privacy" rel="noopener">Informativa di Google</a>.</li>
+          <li><strong>Google Apps Script:</strong> riceve i commenti inviati dal modulo (vedi sezione 3).</li>
+          <li><strong>Servizi di traduzione (Google Translate e MyMemory):</strong> solo se scegli la lingua inglese (<code>EN</code>), il testo degli editoriali (non i tuoi dati personali) viene inviato a questi servizi per ottenere la traduzione automatica.</li>
+          <li><strong>GoatCounter:</strong> statistiche aggregate (vedi sezione 4).</li>
         </ul>
-      </section>
-
-      <section class="space-y-2 text-sm text-slate-300 leading-relaxed">
-        <h2 class="text-lg font-bold text-white">4. Link esterni e trasferimenti verso Paesi terzi</h2>
         <p>
-          Le sezioni del sito (come le ultime notizie o l'archivio storico) contengono collegamenti verso testate giornalistiche, piattaforme di condivisione o enciclopedie esterne. Cliccando su quei link si esce da <strong>VoceInterista</strong> e il trattamento dei dati è regolato dalle informative dei rispettivi gestori.
-        </p>
-        <p>
-          L'uso di servizi di hosting, CDN o API esterne può comportare il passaggio tecnico di dati di connessione o richieste verso server situati anche al di fuori dello Spazio Economico Europeo, secondo le rispettive condizioni e garanzie del fornitore.
+          Le librerie grafiche e di lettura dei dati (stili, icone, PapaParse) sono ospitate direttamente dal sito e non richiedono più connessioni a reti di distribuzione esterne.
         </p>
       </section>
 
       <section class="space-y-2 text-sm text-slate-300 leading-relaxed">
-        <h2 class="text-lg font-bold text-white">5. Diritti dell'utente e aggiornamenti</h2>
+        <h2 class="text-lg font-bold text-white">6. Link esterni, condivisione e canale Telegram</h2>
         <p>
-          Poiché il sito non gestisce account utente né archivia dati anagrafici in un database proprio, la maggior parte delle preferenze risiede direttamente sul dispositivo dell'utente (e può essere cancellata svuotando i dati del sito nel browser). Per qualunque richiesta o segnalazione puoi contattare <span class="text-yellow-400">atricella68@gmail.com</span>.
+          Il sito contiene collegamenti verso testate giornalistiche, enciclopedie e piattaforme esterne. I pulsanti <strong>WhatsApp</strong> e <strong>Telegram</strong> aprono quei servizi solo quando li clicchi, per condividere il link di un editoriale: da quel momento si applicano le loro informative. Gli editoriali vengono inoltre pubblicati sul canale Telegram del sito: il canale è un servizio di Telegram, e l'iscrizione è regolata dalla relativa informativa. Il titolare non riceve dati personali degli iscritti. Anche il feed RSS (<code>/feed.xml</code>) non usa cookie né strumenti di tracciamento.
         </p>
         <p>
-          Questa informativa può essere aggiornata periodicamente in base all'evoluzione tecnica del sito.
+          L'uso di servizi di hosting o di API esterne può comportare il passaggio tecnico di dati di connessione verso server situati anche fuori dallo Spazio Economico Europeo, secondo le garanzie previste dai rispettivi fornitori.
+        </p>
+      </section>
+
+      <section class="space-y-2 text-sm text-slate-300 leading-relaxed">
+        <h2 class="text-lg font-bold text-white">7. I tuoi diritti</h2>
+        <p>
+          Puoi chiedere in qualsiasi momento l'accesso ai tuoi dati, la rettifica, la cancellazione, la limitazione del trattamento e la portabilità, e puoi opporti al trattamento basato sul legittimo interesse. Per esercitare i diritti scrivi a <span class="text-yellow-400">atricella68@gmail.com</span>. Hai inoltre il diritto di presentare reclamo al <strong>Garante per la protezione dei dati personali</strong> (<span class="text-blue-300">www.garanteprivacy.it</span>).
+        </p>
+        <p>
+          Questa informativa può essere aggiornata in base all'evoluzione tecnica del sito; la data in alto indica l'ultima revisione.
         </p>
       </section>
     </article>
   </main>
 
-  <footer class="bg-slate-950 border-t border-slate-900 py-6 text-center text-xs text-slate-500 space-y-1">
+  <footer class="bg-slate-950 border-t border-slate-900 py-6 text-center text-xs text-slate-400 space-y-1">
     <p>VoceInterista — Spazio libero dedicato all'Inter.</p>
-    <p><a href="index.html" class="underline hover:text-slate-300 transition">Torna alla home</a></p>
+    <p><a href="/" class="underline hover:text-slate-300 transition">Torna alla home</a></p>
   </footer>
 </body>
 </html>
