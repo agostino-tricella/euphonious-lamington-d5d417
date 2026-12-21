@@ -1,1 +1,1 @@
-module.exports = { content: ['./index.html'], theme: { extend: {} }, plugins: [] };
+module.exports = { content: ['./index.html', './privacy.html'], theme: { extend: {} }, plugins: [] };
