@@ -5,8 +5,15 @@
     <link>https://www.voceinterista.it/</link>
     <description>L'editoriale quotidiano del tifoso sull'Inter.</description>
     <language>it</language>
-    <lastBuildDate>Mon, 21 Dec 2026 07:00:00 GMT</lastBuildDate>
+    <lastBuildDate>Tue, 22 Dec 2026 07:00:00 GMT</lastBuildDate>
     <atom:link href="https://www.voceinterista.it/feed.xml" rel="self" type="application/rss+xml"/>
+    <item>
+      <title>Stasera ...che sera</title>
+      <link>https://www.voceinterista.it/editoriali/stasera-che-sera/</link>
+      <guid isPermaLink="true">https://www.voceinterista.it/editoriali/stasera-che-sera/</guid>
+      <pubDate>Tue, 22 Dec 2026 07:00:00 GMT</pubDate>
+      <description>Ci siamo. Stasera andrà in scena l&#39;ultimo atto di questo grande 2026 e l&#39;aria è già quella elettrica delle notti che restano nella memoria. Sarà una partita durissima contro una grande squadra — checché ne dica il nostro amico Gattuso — che in campionato sta facendo cose davvero straordinarie e non regalerà un solo centimetro. Per portarla a casa, come sempre, dovremo tirare fuori la miglior…</description>
+    </item>
     <item>
       <title>Vigilia e non di Natale</title>
       <link>https://www.voceinterista.it/editoriali/vigilia-e-non-di-natale/</link>
@@ -209,13 +216,6 @@
       <guid isPermaLink="true">https://www.voceinterista.it/editoriali/il-senso-di-appartenenza/</guid>
       <pubDate>Wed, 11 Nov 2026 07:00:00 GMT</pubDate>
       <description>Amare l&#39;Inter non è solo una questione di tifo: è qualcosa di più profondo, un senso di appartenenza quasi mistico che accomuna milioni di persone in ogni angolo del pianeta. Ma è dentro il catino di San Siro che questa passione si manifesta nella sua forma più autentica. Lì accade qualcosa di magico ogni volta che la squadra scende in campo: quasi ottantamila anime diventano un solo corpo,…</description>
-    </item>
-    <item>
-      <title>Solo Inter, zero rumore: perché nasce questo spazio</title>
-      <link>https://www.voceinterista.it/editoriali/solo-inter-zero-rumore-perche-nasce-questo-spazio/</link>
-      <guid isPermaLink="true">https://www.voceinterista.it/editoriali/solo-inter-zero-rumore-perche-nasce-questo-spazio/</guid>
-      <pubDate>Tue, 10 Nov 2026 07:00:00 GMT</pubDate>
-      <description>Aprire un sito sportivo oggi significa spesso fare lo slalom tra finestre a scomparsa, video che partono da soli e titoli sensazionalistici costruiti solo per strappare un clic. Da interista stanco di questo caos, ho deciso di creare un luogo diverso: pulito, veloce, essenziale e soprattutto al 100% privo di qualsiasi inserzione pubblicitaria. Nessun algoritmo da compiacere, nessun banner a…</description>
     </item>
   </channel>
 </rss>
