@@ -5,8 +5,15 @@
     <link>https://www.voceinterista.it/</link>
     <description>L'editoriale quotidiano del tifoso sull'Inter.</description>
     <language>it</language>
-    <lastBuildDate>Tue, 22 Dec 2026 07:00:00 GMT</lastBuildDate>
+    <lastBuildDate>Wed, 23 Dec 2026 07:00:00 GMT</lastBuildDate>
     <atom:link href="https://www.voceinterista.it/feed.xml" rel="self" type="application/rss+xml"/>
+    <item>
+      <title>Solo e sempre Forza Inter</title>
+      <link>https://www.voceinterista.it/editoriali/solo-e-sempre-forza-inter/</link>
+      <guid isPermaLink="true">https://www.voceinterista.it/editoriali/solo-e-sempre-forza-inter/</guid>
+      <pubDate>Wed, 23 Dec 2026 07:00:00 GMT</pubDate>
+      <description>Alla fine non è andata come speravamo. Ha vinto la Lazio, merito a loro. È stata una partita intensa, di quelle che si vedono in Premier: uno spot per il calcio italiano. Ce la siamo giocata fino alla fine, lasciando in campo tutto quello che avevamo. Il campo, appunto: scandaloso e penalizzante per noi che facciamo del giro palla la nostra filosofia. E poi i momenti: alla Lazio è andato tutto…</description>
+    </item>
     <item>
       <title>Stasera ...che sera</title>
       <link>https://www.voceinterista.it/editoriali/stasera-che-sera/</link>
@@ -209,13 +216,6 @@
       <guid isPermaLink="true">https://www.voceinterista.it/editoriali/la-sosta-un-calendario-che-spezza-il-rito-del-tifoso/</guid>
       <pubDate>Thu, 12 Nov 2026 07:00:00 GMT</pubDate>
       <description>Ed eccoci qui di nuovo a interrompere quello che per ogni tifoso rappresenta il rito per eccellenza. L&#39;appuntamento del weekend e le notti di coppa vengono puntualmente spezzati dagli impegni delle Nazionali. Nulla contro la Nazionale, ovviamente, anzi: è semplicemente la collocazione temporale a essere sbagliata. Servirebbe una revisione profonda del calendario, concentrando le gare delle…</description>
-    </item>
-    <item>
-      <title>Il senso di appartenenza</title>
-      <link>https://www.voceinterista.it/editoriali/il-senso-di-appartenenza/</link>
-      <guid isPermaLink="true">https://www.voceinterista.it/editoriali/il-senso-di-appartenenza/</guid>
-      <pubDate>Wed, 11 Nov 2026 07:00:00 GMT</pubDate>
-      <description>Amare l&#39;Inter non è solo una questione di tifo: è qualcosa di più profondo, un senso di appartenenza quasi mistico che accomuna milioni di persone in ogni angolo del pianeta. Ma è dentro il catino di San Siro che questa passione si manifesta nella sua forma più autentica. Lì accade qualcosa di magico ogni volta che la squadra scende in campo: quasi ottantamila anime diventano un solo corpo,…</description>
     </item>
   </channel>
 </rss>
