@@ -5,8 +5,15 @@
     <link>https://www.voceinterista.it/</link>
     <description>L'editoriale quotidiano del tifoso sull'Inter.</description>
     <language>it</language>
-    <lastBuildDate>Wed, 23 Dec 2026 07:00:00 GMT</lastBuildDate>
+    <lastBuildDate>Thu, 31 Dec 2026 07:00:00 GMT</lastBuildDate>
     <atom:link href="https://www.voceinterista.it/feed.xml" rel="self" type="application/rss+xml"/>
+    <item>
+      <title>Inter 2026</title>
+      <link>https://www.voceinterista.it/editoriali/inter-2026/</link>
+      <guid isPermaLink="true">https://www.voceinterista.it/editoriali/inter-2026/</guid>
+      <pubDate>Thu, 31 Dec 2026 07:00:00 GMT</pubDate>
+      <description>Chiudiamo il 2026 con la sensazione netta di aver vissuto un anno fuori scala, di quelli che restano attaccati addosso anche quando il calendario gira pagina. Sotto la guida di Cristian Chivu, l&#39;Inter ha messo in bacheca Scudetto e Coppa Italia, confermandosi ancora una volta la squadra da battere in Italia. Ma il dato che racconta meglio la continuità di questo gruppo è l&#39;anno solare: primo…</description>
+    </item>
     <item>
       <title>Solo e sempre Forza Inter</title>
       <link>https://www.voceinterista.it/editoriali/solo-e-sempre-forza-inter/</link>
@@ -209,13 +216,6 @@
       <guid isPermaLink="true">https://www.voceinterista.it/editoriali/internazionale/</guid>
       <pubDate>Fri, 13 Nov 2026 07:00:00 GMT</pubDate>
       <description>Ieri sera mi sono riconciliato con la Nazionale. Finalmente si sono visti gioco, grinta e senso di appartenenza espressi per tutti i novanta minuti. La soddisfazione più grande è stata constatare che l&#39;ossatura dell&#39;Inter, se messa nelle condizioni giuste, riesce a fare la differenza: Bastoni, Barella, Frattesi, i fratelli Esposito e il subentrato Dimarco hanno inciso eccome sul risultato finale.…</description>
-    </item>
-    <item>
-      <title>La sosta: un calendario che spezza il rito del tifoso</title>
-      <link>https://www.voceinterista.it/editoriali/la-sosta-un-calendario-che-spezza-il-rito-del-tifoso/</link>
-      <guid isPermaLink="true">https://www.voceinterista.it/editoriali/la-sosta-un-calendario-che-spezza-il-rito-del-tifoso/</guid>
-      <pubDate>Thu, 12 Nov 2026 07:00:00 GMT</pubDate>
-      <description>Ed eccoci qui di nuovo a interrompere quello che per ogni tifoso rappresenta il rito per eccellenza. L&#39;appuntamento del weekend e le notti di coppa vengono puntualmente spezzati dagli impegni delle Nazionali. Nulla contro la Nazionale, ovviamente, anzi: è semplicemente la collocazione temporale a essere sbagliata. Servirebbe una revisione profonda del calendario, concentrando le gare delle…</description>
     </item>
   </channel>
 </rss>
