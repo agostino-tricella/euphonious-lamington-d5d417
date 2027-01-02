@@ -5,8 +5,15 @@
     <link>https://www.voceinterista.it/</link>
     <description>L'editoriale quotidiano del tifoso sull'Inter.</description>
     <language>it</language>
-    <lastBuildDate>Thu, 31 Dec 2026 07:00:00 GMT</lastBuildDate>
+    <lastBuildDate>Sat, 02 Jan 2027 07:00:00 GMT</lastBuildDate>
     <atom:link href="https://www.voceinterista.it/feed.xml" rel="self" type="application/rss+xml"/>
+    <item>
+      <title>Buon Anno Inter</title>
+      <link>https://www.voceinterista.it/editoriali/buon-anno-inter/</link>
+      <guid isPermaLink="true">https://www.voceinterista.it/editoriali/buon-anno-inter/</guid>
+      <pubDate>Sat, 02 Jan 2027 07:00:00 GMT</pubDate>
+      <description>​Il modo migliore per inaugurare il 2027 è non lasciare per strada nemmeno un metro. Domani all&#39;ora di pranzo a San Siro arriva il Sassuolo ed è un test che pesa già tantissimo: ripartire forte, con la testa pulita e la gamba giusta, significa non solo rimettere in moto il campionato dopo la sosta, ma anche provare ad accorciare sulla Lazio in vista dello scontro diretto del 6 a Roma. In questa…</description>
+    </item>
     <item>
       <title>Inter 2026</title>
       <link>https://www.voceinterista.it/editoriali/inter-2026/</link>
@@ -209,13 +216,6 @@
       <guid isPermaLink="true">https://www.voceinterista.it/editoriali/il-bicchiere-mezzo-pieno/</guid>
       <pubDate>Tue, 17 Nov 2026 07:00:00 GMT</pubDate>
       <description>Ritorna l&#39;editoriale dopo qualche giorno di pausa, e riprendo il discorso relativo alla Nazionale post partita contro il Belgio. Non è andata come speravamo. Purtroppo, il risultato finale di 4-1 in favore dei belgi ci ha estromesso dalla fase finale della competizione. Tuttavia, il percorso fatto ci ha restituito la sensazione di una Nazionale più consapevole dei propri mezzi. Evidentemente…</description>
-    </item>
-    <item>
-      <title>InterNazionale</title>
-      <link>https://www.voceinterista.it/editoriali/internazionale/</link>
-      <guid isPermaLink="true">https://www.voceinterista.it/editoriali/internazionale/</guid>
-      <pubDate>Fri, 13 Nov 2026 07:00:00 GMT</pubDate>
-      <description>Ieri sera mi sono riconciliato con la Nazionale. Finalmente si sono visti gioco, grinta e senso di appartenenza espressi per tutti i novanta minuti. La soddisfazione più grande è stata constatare che l&#39;ossatura dell&#39;Inter, se messa nelle condizioni giuste, riesce a fare la differenza: Bastoni, Barella, Frattesi, i fratelli Esposito e il subentrato Dimarco hanno inciso eccome sul risultato finale.…</description>
     </item>
   </channel>
 </rss>
